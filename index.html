@@ -59,10 +59,6 @@
         <circle cx="15.6" cy="11.6" r=".9" fill="currentColor" stroke="none" />
         <circle cx="17.4" cy="13.5" r=".9" fill="currentColor" stroke="none" />
       </symbol>
-      <symbol id="i-settings" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3.1" />
-        <path d="M19.4 14a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V20a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H4a2 2 0 1 1 0-4h.11a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 11 4.11V4a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08A1.7 1.7 0 0 0 19.89 11H20a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.56 1.03Z" />
-      </symbol>
       <symbol id="i-x" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6 6 18" />
       </symbol>
@@ -158,11 +154,6 @@
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 11v5.5M12 7.8v.2" />
       </symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24">
-        <rect x="4.5" y="10" width="15" height="10.5" rx="2.5" />
-        <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
-        <circle cx="12" cy="15.2" r="1.2" fill="currentColor" stroke="none" />
-      </symbol>
       <symbol id="i-arrow-right" viewBox="0 0 24 24">
         <path d="M4.5 12h15M13.5 5.5 20 12l-6.5 6.5" />
       </symbol>
@@ -241,7 +232,7 @@
         <svg class="icon icon--lg" style="width:34px;height:34px"><use href="#i-mark" /></svg>
       </div>
       <h1 class="pin-title" id="pin-title">ReaperHub</h1>
-      <p class="pin-sub">Private workspace &middot; enter access PIN</p>
+      <p class="pin-sub">Enter your PIN</p>
 
       <form class="pin-form" id="pin-form" autocomplete="off" novalidate>
         <label class="sr-only" for="pin-input">Access PIN</label>
@@ -253,7 +244,6 @@
           inputmode="numeric"
           pattern="[0-9]*"
           maxlength="24"
-          placeholder="PIN"
           autocomplete="off"
           autocapitalize="off"
           autocorrect="off"
@@ -284,7 +274,6 @@
         </button>
       </div>
 
-      <p class="pin-hint">AES-GCM &middot; decrypted in this tab only</p>
     </main>
   </section>
 
@@ -296,17 +285,14 @@
     <!-- ------------------------------------------------------------------
          HUB
          ------------------------------------------------------------------ -->
-    <section class="view hub-scope" id="view-hub" aria-label="ReaperHub home">
+    <section class="view hub-scope" id="view-hub" aria-label="ReaperHub">
       <div class="hub">
         <header class="hub-topbar">
           <a class="hub-brand" href="#/hub" data-route="hub" aria-label="ReaperHub home">
             <span class="hub-brand-mark">
               <svg class="icon"><use href="#i-mark" /></svg>
             </span>
-            <span>
-              <span class="hub-brand-name">ReaperHub</span>
-              <span class="hub-brand-tag" style="display:block">Personal cloud</span>
-            </span>
+            <span class="hub-brand-name">ReaperHub</span>
           </a>
 
           <nav class="hub-nav" aria-label="Primary">
@@ -314,138 +300,66 @@
               <svg class="icon icon--sm"><use href="#i-home" /></svg><span>Home</span>
             </a>
             <a class="hub-nav-link" href="#/reapify" data-route="reapify">
-              <svg class="icon icon--sm"><use href="#i-music" /></svg><span>Reapify</span>
+              <svg class="icon icon--sm"><use href="#i-music" /></svg><span>Music</span>
             </a>
             <a class="hub-nav-link" href="#/stream" data-route="stream">
               <svg class="icon icon--sm"><use href="#i-film" /></svg><span>Stream</span>
             </a>
-            <button class="hub-icon-btn" type="button" data-action="settings" aria-label="Settings">
-              <svg class="icon"><use href="#i-settings" /></svg>
-            </button>
           </nav>
         </header>
 
         <div class="hub-scroll" id="hub-scroll">
           <div class="hub-inner">
-            <section class="hub-hero">
-              <span class="hub-eyebrow"><span class="dot"></span> Encrypted session active</span>
-              <h1 class="hub-title">Your library.<br /><em>One quiet door.</em></h1>
-              <p class="hub-lede">
-                Everything streams straight from your own Drive — music, series, and the odd
-                arcade detour. No trackers, no third-party CDNs, no feed. Just your collection,
-                behind a PIN that never leaves this tab.
-              </p>
-              <div class="hub-hero-actions">
-                <button class="btn btn--filled" type="button" data-route="reapify">
-                  <svg class="icon icon--sm icon--fill"><use href="#i-play" /></svg>
-                  Open Reapify
-                </button>
-                <button class="btn btn--tonal" type="button" data-route="stream">
-                  <svg class="icon icon--sm"><use href="#i-film" /></svg>
-                  ReaperStream
-                </button>
-                <button class="btn btn--text" type="button" data-action="settings">
-                  <svg class="icon icon--sm"><use href="#i-settings" /></svg>
-                  Settings
-                </button>
-              </div>
-
-              <div class="hub-stats" id="hub-stats">
-                <div class="hub-stat">
-                  <div class="hub-stat-value" id="stat-tracks">&mdash;</div>
-                  <div class="hub-stat-label">Tracks</div>
-                </div>
-                <div class="hub-stat">
-                  <div class="hub-stat-value" id="stat-albums">&mdash;</div>
-                  <div class="hub-stat-label">Albums</div>
-                </div>
-                <div class="hub-stat">
-                  <div class="hub-stat-value" id="stat-videos">&mdash;</div>
-                  <div class="hub-stat-label">Videos</div>
-                </div>
-                <div class="hub-stat">
-                  <div class="hub-stat-value" id="stat-sync">&mdash;</div>
-                  <div class="hub-stat-label">Last sync</div>
-                </div>
-              </div>
-            </section>
-
-            <div class="hub-section-head">
-              <div>
-                <h2 class="hub-section-title">Modules</h2>
-                <p class="hub-section-sub">Three doors, one key.</p>
-              </div>
-            </div>
-
             <div class="hub-grid">
-              <button class="module-card module-card--reapify" type="button" data-route="reapify">
-                <span class="module-badge">Music</span>
-                <span class="module-icon">
+              <button class="app-card app-card--music" type="button" data-route="reapify">
+                <span class="app-card-icon">
                   <svg class="icon"><use href="#i-music" /></svg>
                 </span>
-                <span class="module-kicker">Reapify</span>
-                <span class="module-title">Your records,<br />endlessly.</span>
-                <span class="module-desc">
-                  Deep-scanned from your Drive music folder. Smart playlists, synced lyrics,
-                  offline artwork.
-                </span>
-                <span class="module-foot">
-                  Listen
-                  <svg class="icon icon--sm arrow"><use href="#i-arrow-right" /></svg>
+                <span class="app-card-title">Reapify</span>
+                <span class="app-card-desc">Music, playlists and synced lyrics.</span>
+                <span class="app-card-foot">
+                  Open
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
 
-              <button class="module-card module-card--stream" type="button" data-route="stream">
-                <span class="module-badge">Video</span>
-                <span class="module-icon">
+              <button class="app-card app-card--video" type="button" data-route="stream">
+                <span class="app-card-icon">
                   <svg class="icon"><use href="#i-film" /></svg>
                 </span>
-                <span class="module-kicker">ReaperStream</span>
-                <span class="module-title">Series, streams,<br />long-form.</span>
-                <span class="module-desc">
-                  Every non-music folder in the vault, played through Drive's own hardware
-                  player. Zero RAM.
-                </span>
-                <span class="module-foot">
-                  Watch
-                  <svg class="icon icon--sm arrow"><use href="#i-arrow-right" /></svg>
+                <span class="app-card-title">ReaperStream</span>
+                <span class="app-card-desc">Videos, streams and series.</span>
+                <span class="app-card-foot">
+                  Open
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
 
-              <button class="module-card module-card--arcade" type="button" data-action="open-arcade">
-                <span class="module-badge">Arcade</span>
-                <span class="module-icon">
+              <button class="app-card app-card--games" type="button" data-action="open-arcade">
+                <span class="app-card-icon">
                   <svg class="icon"><use href="#i-gamepad" /></svg>
                 </span>
-                <span class="module-kicker">Arcade</span>
-                <span class="module-title">Five minutes<br />of nonsense.</span>
-                <span class="module-desc" id="hub-arcade-desc">
-                  Hosted browser games, embedded fullscreen with an escape hatch.
-                </span>
-                <span class="module-foot">
+                <span class="app-card-title">Arcade</span>
+                <span class="app-card-desc">Browser games.</span>
+                <span class="app-card-foot">
                   Play
-                  <svg class="icon icon--sm arrow"><use href="#i-arrow-right" /></svg>
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
             </div>
 
             <div class="hub-section-head">
-              <div>
-                <h2 class="hub-section-title">Arcade shelf</h2>
-                <p class="hub-section-sub">Add more in <span class="kbd">js/app.js</span> &rarr; <span class="kbd">ARCADE_GAMES</span>.</p>
-              </div>
+              <h2 class="hub-section-title">Games</h2>
             </div>
             <div class="arcade-grid" id="hub-arcade-grid"></div>
 
             <footer class="hub-footer">
               <span class="hub-footer-sig">
-                <svg class="icon icon--sm sig-heart"><use href="#i-heart" /></svg>
-                Built for <strong>Kryreaper</strong> &middot; self-hosted, zero-dependency
+                <svg class="icon icon--sm"><use href="#i-mark" /></svg>
+                Built by <strong>Kryreaper</strong>
               </span>
               <nav class="hub-footer-links" aria-label="Footer">
-                <button type="button" data-action="settings">Settings</button>
                 <button type="button" data-action="about">About</button>
-                <button type="button" data-action="lock">Lock</button>
               </nav>
             </footer>
           </div>
@@ -534,7 +448,6 @@
               <button class="sp-text-btn" type="button" data-rp="sources" title="Manage sources">
                 <svg class="icon"><use href="#i-folder" /></svg><span>Sources</span>
               </button>
-              <button class="sp-avatar" type="button" data-action="settings" title="Settings" aria-label="Settings">KP</button>
             </div>
           </header>
           <div class="sp-scroll" id="rp-scroll"></div>
@@ -556,7 +469,7 @@
 
         <div class="pl-center">
           <div class="pl-controls">
-            <button class="pl-btn" type="button" id="pl-shuffle" data-tip="Song of Storms — shuffle the queue" aria-label="Shuffle" aria-pressed="false">
+            <button class="pl-btn" type="button" id="pl-shuffle" aria-label="Shuffle" aria-pressed="false">
               <svg class="icon icon--fill"><use href="#i-shuffle" /></svg>
             </button>
             <button class="pl-btn" type="button" id="pl-prev" aria-label="Previous track">
@@ -569,7 +482,7 @@
             <button class="pl-btn" type="button" id="pl-next" aria-label="Next track">
               <svg class="icon icon--fill"><use href="#i-skip-fwd" /></svg>
             </button>
-            <button class="pl-btn" type="button" id="pl-repeat" data-tip="Song of Time — repeat" aria-label="Repeat" aria-pressed="false">
+            <button class="pl-btn" type="button" id="pl-repeat" aria-label="Repeat" aria-pressed="false">
               <svg class="icon icon--fill"><use href="#i-repeat" /></svg>
             </button>
           </div>
@@ -583,10 +496,10 @@
         </div>
 
         <div class="pl-right">
-          <button class="pl-btn" type="button" id="pl-lyrics" data-tip="Synced lyrics" aria-label="Lyrics" aria-pressed="false">
+          <button class="pl-btn" type="button" id="pl-lyrics" aria-label="Lyrics" aria-pressed="false">
             <svg class="icon"><use href="#i-mic" /></svg>
           </button>
-          <button class="pl-btn" type="button" id="pl-queue" data-tip="Queue" aria-label="Queue" aria-pressed="false">
+          <button class="pl-btn" type="button" id="pl-queue" aria-label="Queue" aria-pressed="false">
             <svg class="icon"><use href="#i-queue" /></svg>
           </button>
           <div class="pl-range pl-volume" id="pl-vol-wrap">
@@ -640,10 +553,7 @@
           <div class="field">
             <label class="field-label" for="src-input">Add a Drive folder</label>
             <input class="input" id="src-input" type="text" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" spellcheck="false" />
-            <span class="field-hint">
-              Any <strong>public</strong> folder (or bare folder ID). Paste a link, then press Add &mdash; the folder is crawled
-              recursively and merged with the library. Never leave public folders containing private material.
-            </span>
+            <span class="field-hint">Public folder link or folder ID.</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn--filled btn--sm" type="button" id="src-add">Add source</button>
@@ -707,9 +617,6 @@
               <input id="nf-search" type="search" placeholder="Search videos, series, creators…" autocomplete="off" spellcheck="false" />
             </div>
             <div class="nf-top-actions">
-              <button class="sp-text-btn" type="button" data-action="settings" title="Settings">
-                <svg class="icon"><use href="#i-settings" /></svg><span>Settings</span>
-              </button>
               <a class="btn btn--outlined btn--sm" href="#/hub" data-route="hub">Exit</a>
             </div>
           </header>

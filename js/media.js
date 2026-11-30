@@ -60,18 +60,6 @@ const state = {
   els: {},
 };
 
-function relativeTime(timestamp) {
-  const diff = Date.now() - (Number(timestamp) || 0);
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
-  const hours = Math.floor(min / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} d ago`;
-  return new Date(Number(timestamp)).toLocaleDateString();
-}
-
 function formatCount(n) {
   const num = Number(n) || 0;
   if (num >= 1000) return `${(num / 1000).toFixed(1)}k`;
@@ -136,11 +124,7 @@ function render() {
   if (!drive.videos.length) {
     scroll.innerHTML = `<div class="nf-empty">
       <svg class="icon"><use href="#i-film" /></svg>
-      <div>
-        <strong style="display:block;color:var(--nf-text);margin-bottom:6px">No videos indexed</strong>
-        ReaperStream reads every top-level folder in your vault except <strong>music</strong>.
-        Put shows, movies or streams in their own folder and press Sync Drive.
-      </div>
+      <div>No videos indexed.</div>
       <button class="btn btn--filled btn--sm" type="button" data-nf="sync">Sync Drive</button>
     </div>`;
     renderRail();
@@ -188,20 +172,11 @@ function renderRail() {
 function renderHome() {
   const { scroll } = state.els;
   const videos = drive.videos;
-  const totalBytes = videos.reduce((sum, v) => sum + (v.size || 0), 0);
   const continueItems = continueList();
 
   let html = `<div class="nf-hero">
     <h1 class="nf-hero-title">ReaperStream</h1>
-    <p class="nf-hero-sub">
-      ${videos.length} videos across ${drive.categories.length} folders, streamed by Google Drive's own
-      player — no downloading, no buffering the whole file in memory.
-    </p>
-    <div class="nf-chips">
-      <span class="nf-chip is-active">${esc(formatBytes(totalBytes) || '0 B')} indexed</span>
-      <span class="nf-chip">${drive.categories.length} collections</span>
-      <span class="nf-chip">${esc(relativeTime(drive.fetchedAt))}</span>
-    </div>
+    <p class="nf-hero-sub">${videos.length} videos · ${drive.categories.length} collections</p>
   </div>`;
 
   if (continueItems.length) {
@@ -321,10 +296,7 @@ function renderContinueView() {
   if (!items.length) {
     scroll.innerHTML = `<div class="nf-empty">
       <svg class="icon"><use href="#i-clock" /></svg>
-      <div>
-        <strong style="display:block;color:var(--nf-text);margin-bottom:6px">Nothing watched yet</strong>
-        Open any video and it will show up here — tracked in this browser only.
-      </div>
+      <div>Nothing watched yet.</div>
     </div>`;
     return;
   }

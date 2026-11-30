@@ -20,7 +20,7 @@
 
 /* ===========================================================================
  * LOCKBOX — replace this object when you rotate the PIN.
- * The Settings → "Change Access PIN" tool prints an identical snippet.
+ * scripts/rotate-pin.mjs prints an identical snippet from the terminal.
  * =========================================================================== */
 export const LOCKBOX = {
   version: 2,

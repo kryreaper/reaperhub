@@ -247,14 +247,6 @@
   color: var(--on-surface);
 }
 
-.pin-hint {
-  margin-top: var(--sp-5);
-  font-size: var(--fs-micro);
-  color: var(--on-surface-faint);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* --------------------------------------------------------------------------
    2. Hub topbar + brand
    -------------------------------------------------------------------------- */
@@ -307,13 +299,6 @@
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.hub-brand-tag {
-  font-size: var(--fs-micro);
-  color: var(--on-surface-faint);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .hub-nav {
@@ -377,123 +362,6 @@
   max-width: var(--hub-max);
   margin: 0 auto;
   width: 100%;
-}
-
-.hub-hero {
-  position: relative;
-  padding: clamp(24px, 4vw, 44px);
-  border-radius: var(--r-2xl);
-  background:
-    radial-gradient(120% 160% at 0% 0%, rgba(29, 185, 84, 0.16), transparent 55%),
-    radial-gradient(100% 140% at 100% 0%, rgba(112, 218, 240, 0.1), transparent 52%),
-    linear-gradient(180deg, var(--surface-2), var(--surface-1));
-  border: 1px solid var(--outline-soft);
-  overflow: hidden;
-}
-
-.hub-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--outline-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--outline-soft) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(80% 80% at 70% 0%, #000, transparent 70%);
-  -webkit-mask-image: radial-gradient(80% 80% at 70% 0%, #000, transparent 70%);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.hub-hero > * {
-  position: relative;
-  z-index: 1;
-}
-
-.hub-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--emerald);
-}
-
-.hub-eyebrow .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-full);
-  background: var(--emerald);
-  box-shadow: 0 0 10px var(--emerald);
-  animation: pulseDot 2.4s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  50% {
-    opacity: 0.35;
-    box-shadow: 0 0 2px var(--emerald);
-  }
-}
-
-.hub-title {
-  margin-top: var(--sp-4);
-  font-size: var(--fs-display);
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-}
-
-.hub-title em {
-  font-style: normal;
-  background: linear-gradient(92deg, var(--emerald), var(--navi));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hub-lede {
-  margin-top: var(--sp-4);
-  max-width: 58ch;
-  color: var(--on-surface-variant);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.hub-hero-actions {
-  margin-top: var(--sp-6);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-
-.hub-stats {
-  margin-top: var(--sp-7);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--sp-2);
-}
-
-.hub-stat {
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--outline-soft);
-}
-
-.hub-stat-value {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.hub-stat-label {
-  margin-top: 2px;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--on-surface-faint);
 }
 
 /* --------------------------------------------------------------------------
@@ -594,160 +462,15 @@
   letter-spacing: -0.02em;
 }
 
-.hub-section-sub {
-  margin-top: 4px;
-  font-size: var(--fs-label);
-  color: var(--on-surface-variant);
-}
-
 .hub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--sp-4);
 }
 
-.module-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 260px;
-  padding: var(--sp-6);
-  text-align: left;
-  border-radius: var(--r-xl);
-  background: linear-gradient(180deg, var(--surface-1), var(--surface-0) 88%);
-  border: 1px solid var(--outline-soft);
-  overflow: hidden;
-  transition: transform var(--dur-3) var(--ease-emphasized),
-    border-color var(--dur-3), box-shadow var(--dur-3);
-}
-
-.module-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity var(--dur-3);
-  pointer-events: none;
-  background: radial-gradient(90% 70% at 10% 0%, var(--module-glow, rgba(29, 185, 84, 0.16)), transparent 70%);
-}
-
-.module-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--outline-strong);
-  box-shadow: var(--elev-3);
-}
-
-.module-card:hover::before {
-  opacity: 1;
-}
-
-.module-card:active {
-  transform: translateY(-1px) scale(0.995);
-}
-
-.module-card--reapify {
-  --module-glow: rgba(29, 185, 84, 0.2);
-}
-
-.module-card--stream {
-  --module-glow: rgba(229, 9, 20, 0.18);
-}
-
-.module-card--arcade {
-  --module-glow: rgba(112, 218, 240, 0.18);
-}
-
 .module-card > * {
   position: relative;
   z-index: 1;
-}
-
-.module-icon {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--outline-soft);
-  color: var(--emerald);
-  transition: transform var(--dur-3) var(--ease-spring);
-}
-
-.module-card--stream .module-icon {
-  color: var(--nf-red);
-}
-
-.module-card--arcade .module-icon {
-  color: var(--navi);
-}
-
-.module-card:hover .module-icon {
-  transform: scale(1.06) rotate(-4deg);
-}
-
-.module-icon svg {
-  width: 26px;
-  height: 26px;
-}
-
-.module-kicker {
-  margin-top: var(--sp-5);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--on-surface-faint);
-}
-
-.module-title {
-  margin-top: var(--sp-2);
-  font-size: 1.45rem;
-  letter-spacing: -0.03em;
-}
-
-.module-desc {
-  margin-top: var(--sp-2);
-  color: var(--on-surface-variant);
-  font-size: var(--fs-label);
-  line-height: 1.55;
-  max-width: 40ch;
-}
-
-.module-foot {
-  margin-top: auto;
-  padding-top: var(--sp-5);
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--on-surface);
-}
-
-.module-foot .arrow {
-  transition: transform var(--dur-2) var(--ease-standard);
-}
-
-.module-card:hover .module-foot .arrow {
-  transform: translateX(4px);
-}
-
-.module-badge {
-  position: absolute;
-  top: var(--sp-5);
-  right: var(--sp-5);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: var(--r-full);
-  background: var(--surface-2);
-  border: 1px solid var(--outline-soft);
-  color: var(--on-surface-variant);
 }
 
 /* --------------------------------------------------------------------------
@@ -775,10 +498,6 @@
 .hub-footer-sig strong {
   color: var(--on-surface);
   font-weight: 600;
-}
-
-.hub-footer-sig .sig-heart {
-  color: var(--emerald);
 }
 
 .hub-footer-links {
@@ -1216,24 +935,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.sp-avatar {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-full);
-  background: radial-gradient(120% 120% at 30% 0%, var(--emerald), var(--emerald-deep));
-  color: #04150a;
-  font-size: 0.75rem;
-  font-weight: 800;
-  border: 2px solid rgba(0, 0, 0, 0.35);
-  transition: transform var(--dur-2);
-}
-
-.sp-avatar:hover {
-  transform: scale(1.06);
 }
 
 .sp-menu-btn {
@@ -4221,4 +3922,146 @@ input[type="search"]::-webkit-search-decoration {
 
 .pl-btn[data-tip]::after {
   content: none;
+}
+
+/* ============================================================================
+   28. Hub launcher
+   ========================================================================== */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.app-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 248px;
+  padding: 28px;
+  text-align: left;
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0) 94%);
+  border: 1px solid var(--outline-soft);
+  overflow: hidden;
+  transition: transform var(--dur-3) var(--ease-emphasized),
+    border-color var(--dur-3), box-shadow var(--dur-3);
+}
+
+.app-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-3);
+  background: radial-gradient(80% 60% at 15% 0%, var(--tint, transparent), transparent 70%);
+}
+
+.app-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--outline-strong);
+  box-shadow: var(--elev-3);
+}
+
+.app-card:hover::before {
+  opacity: 1;
+}
+
+.app-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.app-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app-card-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--outline-soft);
+  color: var(--accent, var(--emerald));
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+
+.app-card:hover .app-card-icon {
+  transform: scale(1.06) rotate(-4deg);
+}
+
+.app-card-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.app-card-title {
+  margin-top: 22px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--on-surface);
+}
+
+.app-card-desc {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+}
+
+.app-card-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-surface);
+}
+
+.app-card-foot .icon {
+  transition: transform var(--dur-2) var(--ease-standard);
+}
+
+.app-card:hover .app-card-foot .icon {
+  transform: translateX(4px);
+}
+
+.app-card--music {
+  --tint: rgba(29, 185, 84, 0.16);
+  --accent: var(--emerald);
+}
+
+.app-card--video {
+  --tint: rgba(229, 9, 20, 0.14);
+  --accent: #e50914;
+}
+
+.app-card--games {
+  --tint: rgba(112, 218, 240, 0.14);
+  --accent: var(--navi);
+}
+
+.hub-section-head h2 {
+  margin: 0;
+}
+
+@media (max-width: 620px) {
+  .app-card {
+    min-height: 200px;
+    padding: 22px;
+  }
+
+  .app-card-title {
+    margin-top: 16px;
+    font-size: 1.15rem;
+  }
 }

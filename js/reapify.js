@@ -771,10 +771,7 @@ function renderLyrics(track) {
     els.lyrSource.textContent = 'Not in the offline catalog';
     els.lyrBody.innerHTML =
       head +
-      emptyLyrics(
-        'No lyrics yet',
-        'Run <span class="kbd">python scripts/sync_metadata.py</span> on your PC to fetch synced lyrics for this track.'
-      );
+      emptyLyrics('No lyrics yet', 'Nothing available for this track.');
     applyImageFallbacks(els.lyrBody);
     return;
   }
@@ -1124,10 +1121,7 @@ function emptyLibrary() {
   return `<div class="rp-empty" style="min-height:60vh">
     <svg class="icon"><use href="#i-folder" /></svg>
     <div class="rp-empty-title">No music folder found</div>
-    <div class="rp-empty-text">
-      Reapify only reads the folder named <strong>music</strong> inside your vault. Create it, drop in
-      Artist → Album folders, then press <strong>Sync Drive</strong>.
-    </div>
+    <div class="rp-empty-text">No music folder found.</div>
     <button class="btn btn--filled btn--sm" type="button" data-act="sync">Sync Drive</button>
   </div>`;
 }
@@ -1212,7 +1206,6 @@ function renderSearch() {
   const query = state.query.trim();
   if (!query) {
     els.scroll.innerHTML = `<div class="rp-greeting">Search</div>
-      <p class="rp-greeting-sub">Type a title, an album, or an artist. Filtering happens locally — no query leaves the page.</p>
       ${section(
         'Browse everything',
         `<div class="rp-shelf">${sortedAlbums()
@@ -1458,11 +1451,7 @@ function renderSmart(kind) {
         ? trackList(tracks, { contextIds: tracks.map((t) => t.id) })
         : `<div class="rp-empty">
             <svg class="icon"><use href="#i-clock" /></svg>
-            <div class="rp-empty-title">No long tracks identified yet</div>
-            <div class="rp-empty-text">
-              Drive does not report audio length. Reapify learns it as tracks play, or you can scan the
-              library now — it reads metadata only, never the whole file.
-            </div>
+            <div class="rp-empty-title">No long tracks measured yet</div>
             <button class="btn btn--filled btn--sm" type="button" data-act="scan-durations" ${scanning ? 'disabled' : ''}>
               ${scanning ? 'Scanning…' : 'Scan durations'}
             </button>
@@ -2731,7 +2720,7 @@ export const reapify = {
     return state.sources.slice();
   },
 
-  /** Exposed for the settings modal. */
+  /** Library counters, used by callers that need them. */
   stats() {
     return drive.stats;
   },

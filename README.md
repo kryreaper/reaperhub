@@ -92,13 +92,16 @@ export const LOCKBOX = {
 
 ### Change the PIN
 
-1. Unlock the hub → **Settings → Change Access PIN**.
-2. Type the new PIN twice → **Generate**.
-3. Copy the emitted `LOCKBOX` block over the one at the top of `js/crypto.js`.
-4. Commit and push. The new PIN takes effect once Pages redeploys.
+The published site has no settings screen, so rotation is a local, offline operation:
 
-Encryption happens entirely in the browser against the folder id already in memory. Nothing is sent
-anywhere.
+```powershell
+node scripts\rotate-pin.mjs            # prompts for the current and new PIN
+node scripts\rotate-pin.mjs --write    # same, and patches js/crypto.js
+```
+
+The script decrypts the current lockbox, re-encrypts the folder id with a fresh salt and IV under the
+new PIN, and prints (or writes) the new `LOCKBOX` block. The folder id is never printed, and nothing
+leaves the machine. Commit and push afterwards — the new PIN takes effect once Pages redeploys.
 
 ---
 
@@ -130,7 +133,8 @@ virtual_album_id = "flat_" + fnv1a32(container_folder_id + "|" + lowercase(NFC(a
 ### Index cache
 
 The crawl result is stored in `localStorage` (`reaperhub.drive.index.v3`, ~300 KB for this library) so
-Reapify opens instantly. **Sync Drive** re-crawls. Settings → *Clear cached index* forces a rebuild.
+Reapify opens instantly. **Sync Drive** re-crawls. The Reapify *Sources* drawer has a **Clear cached
+index** action that forces a rebuild.
 
 ---
 
@@ -255,7 +259,8 @@ Pages serves the site in under a minute. `.nojekyll` is already there.
 * The **PIN is client-side**. It stops casual visitors, not someone who can run DevTools on an
   already-unlocked tab. That is inherent to a static, serverless page — the alternative is a real
   backend. Cached sessions vanish when the tab closes.
-* **Lock now** (Settings / Hub footer) clears the session cache and pauses playback.
+* There is **no settings UI and no admin surface**: nothing a visitor can click changes anything for
+  anyone else. Likes, playlists, extra sources and the index cache are all `localStorage`, per browser.
 * The page sends `noindex` and never contacts a third party.
 
 ---

@@ -1,25 +1,20 @@
 /**
- * ReaperHub — app.js
+ * ReaperHub - app.js
  * ---------------------------------------------------------------------------
- * The conductor: PIN gate → Drive bootstrap → SPA router → settings → arcade.
+ * The conductor: PIN gate -> Drive bootstrap -> SPA router -> arcade.
  *
  * Load order matters:
- *   crypto (decrypt root folder id)  →  drive.configure  →  mount modules
- *   →  index + metadata  →  render.
+ *   crypto (decrypt root folder id)  ->  drive.configure  ->  mount modules
+ *   ->  index + metadata  ->  render.
  *
- * Nothing above the fold requires the network. Even the settings modal works
- * offline; only "Sync" talks to googleapis.com.
+ * Nothing above the fold requires the network; only "Sync" talks to googleapis.com.
  */
 
 import {
   decryptFolderId,
-  encryptFolderId,
   readSession,
   rememberSession,
   clearSession,
-  ratePin,
-  pinHint,
-  MIN_PIN_LENGTH,
   CryptoErrorCode,
 } from './crypto.js';
 import { drive, DRIVE_API_KEY } from './drive.js';
@@ -32,7 +27,6 @@ import { media } from './media.js';
 
 const ROUTES = ['hub', 'reapify', 'stream'];
 const APP_VERSION = '1.0.0';
-const ROOT_FOLDER_HINT = '1rRAIh…4RRV2L';
 
 /**
  * Arcade catalogue. Append an object here to add a game — nothing else.
@@ -68,26 +62,6 @@ const esc = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-
-function relativeTime(timestamp) {
-  const t = Number(timestamp) || 0;
-  if (!t) return '—';
-  const diff = Date.now() - t;
-  const min = Math.floor(diff / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min`;
-  const hours = Math.floor(min / 60);
-  if (hours < 24) return `${hours} h`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} d`;
-  return new Date(t).toLocaleDateString();
-}
-
-function mask(value) {
-  const str = String(value || '');
-  if (str.length <= 10) return str;
-  return `${str.slice(0, 6)}…${str.slice(-4)}`;
-}
 
 /* ===========================================================================
  * App state
@@ -309,334 +283,30 @@ function promptDialog(options) {
 }
 
 /* ===========================================================================
- * Settings & About
+ * About
  * =========================================================================== */
-
-function settingsHtml() {
-  const stats = drive.library ? drive.stats : { tracks: 0, albums: 0, artists: 0, videos: 0, categories: 0, bytes: 0 };
-  const session = readSession();
-  const cache = drive.cacheMeta();
-
-  return `
-    <div class="set-group">
-      <div class="set-group-title"><svg class="icon icon--sm"><use href="#i-lock" /></svg> Session</div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Vault unlocked</div>
-          <div class="set-row-desc">Root folder decrypted in memory with AES-GCM. It is never written to disk in plaintext.</div>
-        </div>
-        <span class="src-badge">Unlocked</span>
-      </div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Root folder ID</div>
-          <div class="set-mono">${esc(mask(state.rootFolderId || ''))}</div>
-        </div>
-        <div class="set-row-control">
-          <button class="btn btn--text btn--sm" type="button" data-copy="${esc(state.rootFolderId || '')}">Copy</button>
-        </div>
-      </div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Drive API key</div>
-          <div class="set-mono">${esc(mask(DRIVE_API_KEY))}</div>
-        </div>
-      </div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Tab session cache</div>
-          <div class="set-row-desc">${
-            session
-              ? `Unlocked until this tab closes (PIN fingerprint ${esc(session.hint || '—')}).`
-              : 'Not cached — a PIN will be required on the next reload.'
-          }</div>
-        </div>
-        <div class="set-row-control">
-          <button class="btn btn--outlined btn--sm" type="button" data-lock-now>Lock now</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="set-group">
-      <div class="set-group-title"><svg class="icon icon--sm"><use href="#i-drive" /></svg> Library</div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">${stats.tracks} tracks · ${stats.albums} albums · ${stats.videos} videos</div>
-          <div class="set-row-desc">
-            ${
-              cache.cached
-                ? `Cached index: ${(cache.bytes / 1024).toFixed(0)} KB, fetched ${esc(relativeTime(cache.fetchedAt))}.`
-                : 'No cached index yet.'
-            }
-          </div>
-        </div>
-        <div class="set-row-control">
-          <button class="btn btn--tonal btn--sm" type="button" data-sync-now>
-            <svg class="icon icon--sm"><use href="#i-refresh" /></svg> Sync
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="set-group">
-      <div class="set-group-title"><svg class="icon icon--sm"><use href="#i-lock" /></svg> Change access PIN</div>
-      <p class="about-text" style="margin-bottom:12px">
-        The PIN never touches the server. This tool re-encrypts your root folder ID locally and prints
-        the new <span class="kbd">LOCKBOX</span> block for <span class="kbd">js/crypto.js</span>. Until you
-        commit that change, the old PIN keeps working.
-      </p>
-      <div class="set-pin-form">
-        <div class="field">
-          <label class="field-label" for="pin-new">New PIN</label>
-          <input class="input" id="pin-new" type="password" autocomplete="new-password" spellcheck="false"
-            placeholder="At least ${MIN_PIN_LENGTH} characters" />
-        </div>
-        <div class="field">
-          <label class="field-label" for="pin-confirm">Repeat PIN</label>
-          <input class="input" id="pin-confirm" type="password" autocomplete="new-password" spellcheck="false"
-            placeholder="Repeat" />
-        </div>
-        <button class="btn btn--filled btn--sm" type="button" data-generate-pin>Generate</button>
-      </div>
-      <div class="field-hint" id="pin-strength" style="margin-top:8px"></div>
-      <div class="snippet" id="pin-snippet" hidden>
-        <button class="btn btn--tonal btn--sm snippet-copy" type="button" data-copy-snippet>Copy</button>
-        <pre id="pin-snippet-code"></pre>
-      </div>
-      <div id="pin-warning"></div>
-    </div>
-
-    <div class="set-group">
-      <div class="set-group-title"><svg class="icon icon--sm"><use href="#i-trash" /></svg> Local data</div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Cached Drive index</div>
-          <div class="set-row-desc">Clearing forces a full re-crawl on the next open. Nothing is deleted from Drive.</div>
-        </div>
-        <div class="set-row-control">
-          <button class="btn btn--outlined btn--sm" type="button" data-clear-index>Clear</button>
-        </div>
-      </div>
-      <div class="set-row">
-        <div class="set-row-text">
-          <div class="set-row-title">Liked songs &amp; playlists</div>
-          <div class="set-row-desc">Stored in this browser only. This cannot be undone.</div>
-        </div>
-        <div class="set-row-control">
-          <button class="btn btn--danger btn--sm" type="button" data-clear-local>Wipe</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="set-group">
-      <div class="set-group-title"><svg class="icon icon--sm"><use href="#i-sparkle" /></svg> About</div>
-      <div class="about-credits">
-        <div class="about-name">ReaperHub <span style="color:var(--on-surface-faint);font-weight:500">v${APP_VERSION}</span></div>
-        <p class="about-text">
-          A private, zero-dependency media workspace built for <strong>Kryreaper</strong>. Reapify and
-          ReaperStream read a single Google Drive vault; catalog metadata is served from this repo so
-          nothing third-party is ever contacted.
-        </p>
-        <div class="about-links">
-          <a href="https://github.com/kryreaper" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://kryreaper.github.io/" target="_blank" rel="noopener noreferrer">kryreaper.github.io</a>
-          <button class="btn btn--text btn--sm" type="button" data-open-about style="padding:0;height:auto">Credits</button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function openSettings() {
-  openModal({
-    title: 'Settings',
-    subtitle: 'ReaperHub · private workspace',
-    size: 'lg',
-    body: settingsHtml(),
-    footer: `<button class="btn btn--text" type="button" data-close="1">Close</button>
-      <button class="btn btn--danger" type="button" data-lock-now>Lock</button>`,
-    onMount(root, close) {
-      const newPin = root.querySelector('#pin-new');
-      const confirmPin = root.querySelector('#pin-confirm');
-      const strength = root.querySelector('#pin-strength');
-
-      const refreshStrength = () => {
-        const value = newPin.value;
-        if (!value) {
-          strength.textContent = '';
-          return;
-        }
-        const rating = ratePin(value);
-        const color = ['var(--danger)', 'var(--danger)', 'var(--warning)', 'var(--emerald)', 'var(--emerald)'][
-          rating.score
-        ];
-        strength.innerHTML = `<span style="color:${color};font-weight:600">${esc(rating.label)}</span>${
-          rating.reasons.length ? ` · ${esc(rating.reasons[0])}` : ''
-        }`;
-      };
-      newPin.addEventListener('input', refreshStrength);
-
-      root.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const ok = await copyText(btn.dataset.copy);
-          toast(ok ? 'Copied.' : 'Copy blocked by the browser.', ok ? 'success' : 'error', 1600);
-        });
-      });
-
-      root.querySelectorAll('[data-lock-now]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          close();
-          lock();
-        })
-      );
-
-      const syncBtn = root.querySelector('[data-sync-now]');
-      if (syncBtn) {
-        syncBtn.addEventListener('click', async () => {
-          syncBtn.disabled = true;
-          syncBtn.classList.add('is-busy');
-          try {
-            await syncLibrary({ force: true });
-            toast('Library synced.', 'success');
-            close();
-            openSettings();
-          } catch (err) {
-            toast(err && err.message ? err.message : 'Sync failed.', 'error', 5000);
-            syncBtn.disabled = false;
-            syncBtn.classList.remove('is-busy');
-          }
-        });
-      }
-
-      root.querySelector('[data-generate-pin]').addEventListener('click', async () => {
-        const pin = newPin.value;
-        const repeat = confirmPin.value;
-        const warning = root.querySelector('#pin-warning');
-        const snippet = root.querySelector('#pin-snippet');
-        const code = root.querySelector('#pin-snippet-code');
-
-        warning.innerHTML = '';
-        if (pin.length < MIN_PIN_LENGTH) {
-          warning.innerHTML = `<div class="field-hint" style="color:var(--danger);margin-top:8px">Use at least ${MIN_PIN_LENGTH} characters.</div>`;
-          return;
-        }
-        if (pin !== repeat) {
-          warning.innerHTML = `<div class="field-hint" style="color:var(--danger);margin-top:8px">The two PINs do not match.</div>`;
-          return;
-        }
-
-        try {
-          const result = await encryptFolderId(state.rootFolderId, pin);
-          code.textContent = result.snippet;
-          snippet.hidden = false;
-          snippet.dataset.snippet = result.snippet;
-          warning.innerHTML = `<div class="field-hint" style="color:var(--warning);margin-top:8px">
-            Paste this over the <span class="kbd">LOCKBOX</span> object in <span class="kbd">js/crypto.js</span>,
-            then commit &amp; push. The new PIN only takes effect after the site redeploys.
-          </div>`;
-          toast('New lockbox generated — copy the snippet.', 'info', 3600);
-        } catch (err) {
-          warning.innerHTML = `<div class="field-hint" style="color:var(--danger);margin-top:8px">${esc(
-            err && err.message ? err.message : 'Encryption failed.'
-          )}</div>`;
-        }
-      });
-
-      root.querySelector('[data-copy-snippet]').addEventListener('click', async () => {
-        const snippet = root.querySelector('#pin-snippet');
-        const ok = await copyText(snippet.dataset.snippet || '');
-        toast(ok ? 'Snippet copied.' : 'Copy blocked by the browser.', ok ? 'success' : 'error', 1600);
-      });
-
-      root.querySelector('[data-clear-index]').addEventListener('click', async () => {
-        const ok = await confirmDialog({
-          title: 'Clear cached index?',
-          message: 'The next open will re-crawl Drive and take longer. Drive itself is untouched.',
-          confirmLabel: 'Clear cache',
-          danger: true,
-        });
-        if (!ok) return;
-        drive.clearCache();
-        toast('Index cache cleared. Press Sync to rebuild.', 'success');
-      });
-
-      root.querySelector('[data-clear-local]').addEventListener('click', async () => {
-        const ok = await confirmDialog({
-          title: 'Wipe local library data?',
-          message:
-            'Liked songs, custom playlists, cached durations, extra sources and the Drive index will be removed from this browser. This cannot be undone.',
-          confirmLabel: 'Wipe everything',
-          danger: true,
-        });
-        if (!ok) return;
-        ['reapify.liked.v1', 'reapify.playlists.v1', 'reapify.sources.v1', 'reapify.durations.v1', 'reapify.prefs.v1', 'stream.continue.v1', 'reaperhub.drive.index.v3'].forEach(
-          (key) => {
-            try {
-              localStorage.removeItem(key);
-            } catch {
-              /* noop */
-            }
-          }
-        );
-        toast('Local data wiped. Reloading…', 'success', 1600);
-        window.setTimeout(() => window.location.reload(), 900);
-      });
-
-      root.querySelector('[data-open-about]').addEventListener('click', () => {
-        close();
-        openAbout();
-      });
-    },
-  });
-}
 
 function openAbout() {
   openModal({
-    title: 'About ReaperHub',
-    subtitle: `Version ${APP_VERSION}`,
+    title: 'About',
+    subtitle: `ReaperHub ${APP_VERSION}`,
     body: `
       <div class="about-credits">
-        <div class="about-name">Built for Kryreaper</div>
-        <p class="about-text">
-          ReaperHub is a single-page, zero-dependency workspace over a Google Drive vault. Music is
-          indexed recursively from the <strong>music</strong> folder; everything else becomes
-          ReaperStream. Album art and synced lyrics are served from this repository, never from a
-          third-party API, so it keeps working on a locked-down network.
-        </p>
-      </div>
-      <div class="set-group">
-        <div class="set-group-title">Privacy</div>
-        <p class="about-text">
-          The PIN is never stored. Your root folder ID is encrypted with PBKDF2-SHA256 (210 000 rounds)
-          and AES-GCM-256; it is decrypted in memory only, and optionally cached in
-          <span class="kbd">sessionStorage</span> for this tab. No analytics, no fonts, no CDNs, no
-          cookies, no telemetry.
-        </p>
+        <div class="about-name">ReaperHub</div>
+        <p class="about-text">Music, video and games in one place, served from Google Drive.</p>
+        <p class="about-text" style="margin-top:6px">Built by <strong>Kryreaper</strong>.</p>
       </div>
       <div class="set-group">
         <div class="set-group-title">Stack</div>
-        <p class="about-text">
-          Vanilla ES modules · Material Design 3 tokens · Spotify-dark Reapify · Drive /preview theatre.
-          Icons are inline SVG. Artwork falls back to deterministic generative covers so a broken image
-          never appears.
-        </p>
+        <p class="about-text">Vanilla ES modules · Material Design 3 · inline SVG · no third-party scripts.</p>
       </div>
       <div class="set-group">
         <div class="set-group-title">Links</div>
         <div class="about-links">
-          <a href="https://github.com/kryreaper" target="_blank" rel="noopener noreferrer">github.com/kryreaper</a>
-          <a href="https://kryreaper.github.io/" target="_blank" rel="noopener noreferrer">kryreaper.github.io</a>
-          <a href="https://drive.google.com/drive/folders/${esc(state.rootFolderId || '')}" target="_blank" rel="noopener noreferrer">Open the vault in Drive</a>
+          <a href="https://github.com/kryreaper" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://kryreaper.github.io/reaperhub/" target="_blank" rel="noopener noreferrer">ReaperHub</a>
+          <a href="https://drive.google.com/drive/folders/${esc(state.rootFolderId || '')}" target="_blank" rel="noopener noreferrer">Drive folder</a>
         </div>
-      </div>
-      <div class="set-group">
-        <div class="set-group-title">Keyboard</div>
-        <p class="about-text">
-          <span class="kbd">Space</span> play/pause ·
-          <span class="kbd">←</span>/<span class="kbd">→</span> seek ·
-          <span class="kbd">Shift</span>+<span class="kbd">←</span>/<span class="kbd">→</span> previous/next ·
-          <span class="kbd">Esc</span> close panels
-        </p>
       </div>
     `,
     footer: `<button class="btn btn--text" type="button" data-close="1">Close</button>`,
@@ -699,13 +369,6 @@ function renderArcade() {
   if (grid) {
     grid.innerHTML = ARCADE_GAMES.map((game) => arcadeCard(game)).join('');
   }
-  const desc = $('#hub-arcade-desc');
-  if (desc) {
-    desc.textContent =
-      ARCADE_GAMES.length === 1
-        ? `${ARCADE_GAMES[0].name} is loaded and ready — embedded fullscreen with an exit bar.`
-        : `${ARCADE_GAMES.length} hosted games, embedded fullscreen with an escape hatch.`;
-  }
 }
 
 function openArcadePicker() {
@@ -762,37 +425,9 @@ function closeArcade() {
 }
 
 /* ===========================================================================
- * Hub stats
- * =========================================================================== */
-
-function updateHubStats() {
-  const stats = drive.library ? drive.stats : null;
-  const set = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
-  };
-
-  if (!stats) {
-    set('stat-tracks', '—');
-    set('stat-albums', '—');
-    set('stat-videos', '—');
-    set('stat-sync', '—');
-    return;
-  }
-
-  set('stat-tracks', stats.tracks.toLocaleString());
-  set('stat-albums', stats.albums.toLocaleString());
-  set('stat-videos', stats.videos.toLocaleString());
-  set('stat-sync', drive.fetchedAt ? relativeTime(drive.fetchedAt) : '—');
-}
-
-/* ===========================================================================
  * Sync orchestration
  * =========================================================================== */
 
-/**
- * @param {{ force?: boolean }} [options]
- */
 async function syncLibrary(options = {}) {
   if (state.syncing) return null;
   state.syncing = true;
@@ -811,12 +446,7 @@ async function syncLibrary(options = {}) {
 
     reapify.onLibraryUpdated();
     media.onLibraryUpdated();
-    updateHubStats();
 
-    if (!result.fromCache) {
-      const stats = drive.stats;
-      toast(`Indexed ${stats.tracks} tracks · ${stats.videos} videos.`, 'success', 3200);
-    }
     return result;
   } catch (err) {
     console.error('[app] sync failed', err);
@@ -866,7 +496,6 @@ function applyRoute() {
 
   if (route === 'reapify') reapify.show();
   if (route === 'stream') media.show();
-  if (route === 'hub') updateHubStats();
 
   document.title =
     route === 'reapify' ? 'Reapify — ReaperHub' : route === 'stream' ? 'ReaperStream — ReaperHub' : 'ReaperHub';
@@ -992,7 +621,7 @@ function bindPinScreen() {
  * Unlock / lock
  * =========================================================================== */
 
-async function unlock(folderId, { fromSession = false } = {}) {
+async function unlock(folderId) {
   state.rootFolderId = folderId;
   state.unlocked = true;
 
@@ -1012,20 +641,12 @@ async function unlock(folderId, { fromSession = false } = {}) {
   }
 
   applyRoute();
-  updateHubStats();
-
-  // Restore the player's remembered position at a sane level.
-  if (!fromSession) {
-    toast('Unlocked. Decrypting your vault…', 'info', 1800);
-  }
 
   try {
     await syncLibrary({ force: false });
   } catch (err) {
     toast(err && err.message ? err.message : 'Could not reach Google Drive.', 'error', 7000);
   }
-
-  updateHubStats();
 }
 
 let modulesMounted = false;
@@ -1041,35 +662,10 @@ function mountModules() {
     prompt: promptDialog,
     syncLibrary,
     go,
-    lock,
-    openSettings,
   };
 
   reapify.mount(ctx);
   media.mount(ctx);
-}
-
-function lock() {
-  clearSession();
-  state.unlocked = false;
-
-  const audio = document.getElementById('rp-audio');
-  if (audio) audio.pause();
-  if (modulesMounted) media.exitTheater();
-  closeArcade();
-  closeModal();
-
-  const app = $('#app');
-  if (app) app.hidden = true;
-
-  const pin = pinElements();
-  if (pin.screen) pin.screen.hidden = false;
-  if (pin.input) {
-    pin.input.value = '';
-    window.setTimeout(() => pin.input.focus(), 80);
-  }
-  clearPinError();
-  document.title = 'ReaperHub';
 }
 
 /* ===========================================================================
@@ -1095,9 +691,7 @@ function bindGlobal() {
     if (!actionEl) return;
     const action = actionEl.dataset.action;
 
-    if (action === 'settings') openSettings();
-    else if (action === 'about') openAbout();
-    else if (action === 'lock') lock();
+    if (action === 'about') openAbout();
     else if (action === 'open-arcade') openArcadePicker();
   });
 
@@ -1146,7 +740,7 @@ function boot() {
   const session = readSession();
   if (session && session.id) {
     // Same tab, already unlocked once: skip the PIN prompt.
-    unlock(session.id, { fromSession: true }).catch((err) => {
+    unlock(session.id).catch((err) => {
       console.error('[app] session restore failed', err);
       clearSession();
       const pin = pinElements();
@@ -1171,18 +765,3 @@ if (document.readyState === 'loading') {
 } else {
   boot();
 }
-
-/* Expose a tiny debug surface — handy in DevTools, harmless in production. */
-window.ReaperHub = {
-  version: APP_VERSION,
-  get state() {
-    return state;
-  },
-  drive,
-  reapify,
-  media,
-  lock,
-  go,
-  sync: () => syncLibrary({ force: true }),
-  pins: { hint: pinHint, rate: ratePin },
-};
