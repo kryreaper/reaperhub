@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0E1117" />
+  <meta name="theme-color" content="#05060A" />
   <meta name="description" content="ReaperHub — a private, self-hosted media workspace." />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>ReaperHub</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1117'/%3E%3Cpath d='M11 21V11l10 5-10 5z' fill='%231DB954'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060A'/%3E%3Cpath d='M11 21V11l10 5-10 5z' fill='%232E7BFF'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/theme.css" />
   <link rel="stylesheet" href="./css/components.css" />
 </head>
@@ -233,53 +233,60 @@
        ====================================================================== -->
   <section class="pin-screen" id="pin-screen" aria-labelledby="pin-title">
     <div class="pin-aurora" aria-hidden="true"></div>
-    <main class="pin-card" id="pin-card">
-      <div class="pin-mark" aria-hidden="true">
-        <svg class="icon icon--lg" style="width:34px;height:34px"><use href="#i-mark" /></svg>
+
+    <main class="pin-shell" id="pin-card">
+      <aside class="pin-brand">
+        <span class="pin-brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#i-mark" /></svg>
+        </span>
+        <h1 class="pin-title" id="pin-title">ReaperHub</h1>
+        <p class="pin-sub">Music, video and games</p>
+      </aside>
+
+      <div class="pin-entry">
+        <label class="pin-label" for="pin-input">Enter PIN</label>
+
+        <form class="pin-form" id="pin-form" autocomplete="off" novalidate>
+          <input
+            class="pin-input"
+            id="pin-input"
+            name="pin"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="24"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            aria-label="PIN"
+            placeholder="••••"
+          />
+          <button class="pin-submit" type="submit" aria-label="Unlock">
+            <svg class="icon"><use href="#i-arrow-right" /></svg>
+          </button>
+        </form>
+
+        <p class="pin-error" id="pin-error" role="alert" aria-live="polite"></p>
+
+        <div class="pin-keypad" id="pin-keypad" aria-label="Numeric keypad">
+          <button class="pin-key" type="button" data-key="1">1</button>
+          <button class="pin-key" type="button" data-key="2">2</button>
+          <button class="pin-key" type="button" data-key="3">3</button>
+          <button class="pin-key" type="button" data-key="4">4</button>
+          <button class="pin-key" type="button" data-key="5">5</button>
+          <button class="pin-key" type="button" data-key="6">6</button>
+          <button class="pin-key" type="button" data-key="7">7</button>
+          <button class="pin-key" type="button" data-key="8">8</button>
+          <button class="pin-key" type="button" data-key="9">9</button>
+          <button class="pin-key pin-key--ghost" type="button" data-key="clear" aria-label="Clear">AC</button>
+          <button class="pin-key" type="button" data-key="0">0</button>
+          <button class="pin-key pin-key--ghost" type="button" data-key="back" aria-label="Delete last digit">
+            <svg class="icon icon--sm" style="margin:0 auto"><use href="#i-chev-left" /></svg>
+          </button>
+        </div>
       </div>
-      <h1 class="pin-title" id="pin-title">ReaperHub</h1>
-      <p class="pin-sub">Enter your PIN</p>
-
-      <form class="pin-form" id="pin-form" autocomplete="off" novalidate>
-        <label class="sr-only" for="pin-input">Access PIN</label>
-        <input
-          class="pin-input"
-          id="pin-input"
-          name="pin"
-          type="password"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          maxlength="24"
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="go"
-        />
-        <button class="pin-submit" type="submit" aria-label="Unlock">
-          <svg class="icon" style="width:20px;height:20px"><use href="#i-arrow-right" /></svg>
-        </button>
-      </form>
-
-      <p class="pin-error" id="pin-error" role="alert" aria-live="polite"></p>
-
-      <div class="pin-keypad" id="pin-keypad" aria-label="Numeric keypad">
-        <button class="pin-key" type="button" data-key="1">1</button>
-        <button class="pin-key" type="button" data-key="2">2</button>
-        <button class="pin-key" type="button" data-key="3">3</button>
-        <button class="pin-key" type="button" data-key="4">4</button>
-        <button class="pin-key" type="button" data-key="5">5</button>
-        <button class="pin-key" type="button" data-key="6">6</button>
-        <button class="pin-key" type="button" data-key="7">7</button>
-        <button class="pin-key" type="button" data-key="8">8</button>
-        <button class="pin-key" type="button" data-key="9">9</button>
-        <button class="pin-key pin-key--ghost" type="button" data-key="clear" aria-label="Clear">AC</button>
-        <button class="pin-key" type="button" data-key="0">0</button>
-        <button class="pin-key pin-key--ghost" type="button" data-key="back" aria-label="Delete last digit">
-          <svg class="icon icon--sm" style="margin:0 auto"><use href="#i-chev-left" /></svg>
-        </button>
-      </div>
-
     </main>
   </section>
 
@@ -313,41 +320,41 @@
             <h1 class="hub-page-title">Home</h1>
 
             <div class="hub-grid">
-              <button class="app-card app-card--music" type="button" data-route="reapify">
-                <span class="app-card-icon">
+              <button class="tile tile--main" type="button" data-route="reapify">
+                <span class="tile-icon">
                   <svg class="icon"><use href="#i-music" /></svg>
                 </span>
-                <span class="app-card-title">Reapify</span>
-                <span class="app-card-desc">Music, playlists and synced lyrics</span>
-                <span class="app-card-action">
+                <span class="tile-title">Reapify</span>
+                <span class="tile-desc">Music, playlists and synced lyrics</span>
+                <span class="tile-action">
                   Open
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
 
-              <button class="app-card app-card--video" type="button" data-route="stream">
-                <span class="app-card-icon">
-                  <svg class="icon"><use href="#i-film" /></svg>
-                </span>
-                <span class="app-card-title">ReaperStream</span>
-                <span class="app-card-desc">Videos, streams and series</span>
-                <span class="app-card-action">
-                  Open
-                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
-                </span>
-              </button>
+              <div class="hub-side">
+                <button class="tile tile--row tile--stream" type="button" data-route="stream">
+                  <span class="tile-icon">
+                    <svg class="icon"><use href="#i-film" /></svg>
+                  </span>
+                  <span class="tile-copy">
+                    <span class="tile-title">ReaperStream</span>
+                    <span class="tile-desc">Videos, streams and series</span>
+                  </span>
+                  <svg class="icon icon--sm tile-chevron"><use href="#i-arrow-right" /></svg>
+                </button>
 
-              <button class="app-card app-card--games" type="button" data-action="open-arcade">
-                <span class="app-card-icon">
-                  <svg class="icon"><use href="#i-gamepad" /></svg>
-                </span>
-                <span class="app-card-title">Arcade</span>
-                <span class="app-card-desc">Browser games</span>
-                <span class="app-card-action">
-                  Play
-                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
-                </span>
-              </button>
+                <button class="tile tile--row tile--arcade" type="button" data-action="open-arcade">
+                  <span class="tile-icon">
+                    <svg class="icon"><use href="#i-gamepad" /></svg>
+                  </span>
+                  <span class="tile-copy">
+                    <span class="tile-title">Arcade</span>
+                    <span class="tile-desc">Browser games</span>
+                  </span>
+                  <svg class="icon icon--sm tile-chevron"><use href="#i-arrow-right" /></svg>
+                </button>
+              </div>
             </div>
 
             <section class="hub-section">

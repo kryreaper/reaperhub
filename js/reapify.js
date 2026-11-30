@@ -49,7 +49,7 @@ function hashString(input) {
 }
 
 function hueFrom(input) {
-  return hashString(input) % 360;
+  return 202 + (hashString(input) % 46);
 }
 
 function fmtTimeFromSeconds(seconds) {
@@ -106,7 +106,6 @@ const K = {
  * =========================================================================== */
 
 const coverCache = new Map();
-const hueCache = new Map();
 
 /**
  * Deterministic, high-craft generative cover. Never a broken image.
@@ -118,8 +117,9 @@ function generativeCover(seed) {
   if (coverCache.has(key)) return coverCache.get(key);
 
   const h = hashString(seed);
-  const hue = h % 360;
-  const hue2 = (hue + 48 + ((h >> 9) % 90)) % 360;
+  // Obsidian palette: generated art stays inside the blue/indigo family.
+  const hue = 202 + (h % 46);
+  const hue2 = 186 + ((h >> 7) % 44);
   const rot = (h >> 5) % 60;
   const bars = [0.32, 0.55, 0.78, 0.44, 0.66].map((v, i) => {
     const height = 60 + (((h >> (i * 3)) % 120) + 40);
@@ -254,102 +254,17 @@ function applyImageFallbacks(root) {
 }
 
 /**
- * Try to sample a dominant hue from an image. Same-origin only — Drive
- * thumbnails are cross-origin and would taint the canvas.
- * @param {string} src
- * @returns {Promise<number|null>}
- */
-function sampleHue(src) {
-  if (hueCache.has(src)) return Promise.resolve(hueCache.get(src));
-  return new Promise((resolve) => {
-    const img = new Image();
-    const done = (value) => {
-      hueCache.set(src, value);
-      resolve(value);
-    };
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 24;
-        canvas.height = 24;
-        const ctx2d = canvas.getContext('2d', { willReadFrequently: true });
-        ctx2d.drawImage(img, 0, 0, 24, 24);
-        const { data } = ctx2d.getImageData(0, 0, 24, 24);
-        let best = -1;
-        let bestScore = 0;
-        let rSum = 0;
-        let gSum = 0;
-        let bSum = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          const max = Math.max(r, g, b);
-          const min = Math.min(r, g, b);
-          const sat = max === 0 ? 0 : (max - min) / max;
-          const lum = (r + g + b) / 3;
-          rSum += r;
-          gSum += g;
-          bSum += b;
-          const score = sat * (lum > 24 ? 1 : 0);
-          if (score > bestScore) {
-            bestScore = score;
-            best = (i / 4) | 0;
-          }
-        }
-        let r;
-        let g;
-        let b;
-        if (best >= 0 && bestScore > 0.08) {
-          r = data[best * 4];
-          g = data[best * 4 + 1];
-          b = data[best * 4 + 2];
-        } else {
-          r = rSum / (data.length / 4);
-          g = gSum / (data.length / 4);
-          b = bSum / (data.length / 4);
-        }
-        done(rgbToHue(r, g, b));
-      } catch {
-        done(null);
-      }
-    };
-    img.onerror = () => done(null);
-    img.src = src;
-  });
-}
-
-function rgbToHue(r, g, b) {
-  const rr = r / 255;
-  const gg = g / 255;
-  const bb = b / 255;
-  const max = Math.max(rr, gg, bb);
-  const min = Math.min(rr, gg, bb);
-  const d = max - min;
-  if (d === 0) return 210;
-  let h;
-  if (max === rr) h = ((gg - bb) / d) % 6;
-  else if (max === gg) h = (bb - rr) / d + 2;
-  else h = (rr - gg) / d + 4;
-  return Math.round(((h * 60) + 360) % 360);
-}
-
-/**
- * Paint the album hero with a colour pulled from its artwork.
+ * Hero colour, derived from the album seed so every hero stays inside the
+ * Obsidian blue family instead of fighting the palette.
  * @param {HTMLElement|null} hero
  * @param {any} album
  */
 async function applyHeroTheme(hero, album) {
   if (!hero) return;
   const cover = albumCover(album);
-  let hue = hueFrom(cover.seed);
-  if (cover.local && !cover.generated) {
-    const sampled = await sampleHue(cover.src);
-    if (sampled != null) hue = sampled;
-  }
-  hero.style.setProperty('--hero-a', `hsl(${hue} 40% 19%)`);
-  hero.style.setProperty('--hero-b', `hsl(${(hue + 12) % 360} 24% 6%)`);
+  const hue = 198 + (hashString(cover.seed) % 42);
+  hero.style.setProperty('--hero-a', `hsl(${hue} 46% 17%)`);
+  hero.style.setProperty('--hero-b', `hsl(${(hue + 10) % 360} 34% 5%)`);
 }
 
 /* ===========================================================================

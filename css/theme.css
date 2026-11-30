@@ -1,64 +1,68 @@
 /* ============================================================================
-   ReaperHub — theme.css
-   Design tokens only. No layout, no components.
-   Three visual dialects live side by side:
-     · Hub   → Material Design 3, dark, tonal surfaces
-     · Reapify → Spotify-dark, Kokiri emerald accent, Navi cyan focus
-     · Stream  → Netflix/YouTube theatre black
+   ReaperHub — theme.css  ·  "Obsidian" design system
+   Black canvas, electric blue, cyan highlight. One language for all modules.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Primitive palette
+   1. Core palette
    -------------------------------------------------------------------------- */
 :root {
-  /* MD3 tonal surfaces (cool graphite) */
-  --surface-0: #0e1117;
-  --surface-1: #161b24;
-  --surface-2: #1e2532;
-  --surface-3: #252d3d;
-  --surface-4: #2e3849;
+  /* Blue-black surfaces */
+  --surface-0: #05060a;
+  --surface-1: #0a0d14;
+  --surface-2: #10141e;
+  --surface-3: #171d2a;
+  --surface-4: #1f2736;
 
-  /* Text / iconography */
-  --on-surface: #e6eaf2;
-  --on-surface-variant: #a7b0c0;
-  --on-surface-faint: #6f7a8d;
-  --outline: #3a4456;
-  --outline-soft: rgba(255, 255, 255, 0.08);
-  --outline-strong: rgba(255, 255, 255, 0.16);
+  /* Text */
+  --on-surface: #e9eef8;
+  --on-surface-variant: #94a2b8;
+  --on-surface-faint: #5c6980;
+  --outline: #232c3d;
+  --outline-soft: rgba(255, 255, 255, 0.07);
+  --outline-strong: rgba(255, 255, 255, 0.14);
 
-  /* Brand — Kokiri Emerald */
-  --emerald: #1db954;
-  --emerald-bright: #1ed760;
-  --emerald-deep: #0f7a37;
-  --emerald-wash: rgba(29, 185, 84, 0.14);
-  --emerald-ink: #04150a;
+  /* Accent — electric blue */
+  --accent: #2e7bff;
+  --accent-bright: #5a97ff;
+  --accent-deep: #0f3e8c;
+  --accent-wash: rgba(46, 123, 255, 0.14);
+  --accent-ink: #04101f;
 
-  /* Navi cyan */
-  --navi: #70daf0;
-  --navi-soft: rgba(112, 218, 240, 0.16);
-  --navi-line: rgba(112, 218, 240, 0.55);
-
-  /* Zelda spirit stones, used sparingly */
-  --kokiri: #1db954;
-  --goron: #d7263d;
-  --zora: #2b6bd6;
+  /* Highlight — cyan */
+  --accent-2: #5fe1ff;
+  --accent-2-soft: rgba(95, 225, 255, 0.14);
+  --accent-2-line: rgba(95, 225, 255, 0.55);
 
   /* Semantic */
-  --danger: #f2545b;
-  --danger-wash: rgba(242, 84, 91, 0.14);
-  --warning: #f5b34a;
-  --success: #1db954;
-  --info: #70daf0;
+  --danger: #ff5a6a;
+  --danger-wash: rgba(255, 90, 106, 0.13);
+  --warning: #f2b34c;
+  --success: #2e7bff;
+  --info: #5fe1ff;
+
+  /* Compat aliases — older rules keep working, in the new palette */
+  --emerald: var(--accent);
+  --emerald-bright: var(--accent-bright);
+  --emerald-deep: var(--accent-deep);
+  --emerald-wash: var(--accent-wash);
+  --emerald-ink: var(--accent-ink);
+  --navi: var(--accent-2);
+  --navi-soft: var(--accent-2-soft);
+  --navi-line: var(--accent-2-line);
+  --kokiri: var(--accent);
+  --goron: var(--danger);
+  --zora: var(--accent-2);
 
   /* Scrims */
-  --scrim: rgba(4, 6, 10, 0.72);
-  --scrim-strong: rgba(2, 3, 6, 0.88);
+  --scrim: rgba(3, 5, 10, 0.72);
+  --scrim-strong: rgba(2, 3, 6, 0.9);
 
-  /* App dialect defaults (Hub) */
+  /* App defaults */
   --app-bg: var(--surface-0);
   --app-fg: var(--on-surface);
-  --app-accent: var(--emerald);
-  --app-accent-fg: var(--emerald-ink);
+  --app-accent: var(--accent);
+  --app-accent-fg: var(--accent-ink);
   --app-panel: var(--surface-1);
   --app-panel-2: var(--surface-2);
   --app-border: var(--outline-soft);
@@ -73,13 +77,13 @@
   --dur-3: 240ms;
   --dur-4: 380ms;
 
-  /* Shape — MD3 scale */
-  --r-xs: 6px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 24px;
-  --r-2xl: 32px;
+  /* Shape — tighter, more technical */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-2xl: 22px;
   --r-full: 999px;
 
   /* Spacing */
@@ -93,13 +97,13 @@
   --sp-8: 40px;
   --sp-9: 56px;
 
-  /* Elevation (dark-theme tuned: hue-tinted, never pure black) */
+  /* Elevation — blue-black */
   --elev-0: none;
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 3px 1px rgba(0, 0, 0, 0.18);
-  --elev-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.28);
-  --elev-3: 0 8px 24px rgba(0, 0, 0, 0.46), 0 2px 6px rgba(0, 0, 0, 0.3);
-  --elev-4: 0 16px 48px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.34);
-  --elev-navi: 0 0 0 1px var(--navi-line), 0 0 18px rgba(112, 218, 240, 0.35);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --elev-2: 0 4px 12px rgba(3, 6, 12, 0.55);
+  --elev-3: 0 12px 32px rgba(3, 6, 12, 0.6);
+  --elev-4: 0 24px 64px rgba(3, 6, 12, 0.72);
+  --elev-navi: 0 0 0 1px var(--accent-2-line), 0 0 22px rgba(46, 123, 255, 0.3);
 
   /* Typography */
   --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -109,18 +113,18 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
-  --fs-display: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-  --fs-headline: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
-  --fs-title: 1.25rem;
+  --fs-display: clamp(1.9rem, 1.3rem + 2.6vw, 3rem);
+  --fs-headline: clamp(1.45rem, 1.2rem + 1.4vw, 2.1rem);
+  --fs-title: 1.1875rem;
   --fs-body: 0.9375rem;
   --fs-label: 0.8125rem;
   --fs-micro: 0.6875rem;
 
-  --lh-tight: 1.15;
+  --lh-tight: 1.14;
   --lh-snug: 1.35;
   --lh-normal: 1.55;
 
-  /* Z-index scale */
+  /* Z-index */
   --z-base: 0;
   --z-sticky: 20;
   --z-sidebar: 40;
@@ -130,65 +134,65 @@
   --z-theater: 120;
   --z-toast: 140;
 
-  /* Layout metrics */
-  --hub-max: 1180px;
+  /* Layout */
+  --hub-max: 1120px;
   --sidebar-w: 248px;
-  --player-h: 92px;
+  --player-h: 88px;
   --topbar-h: 64px;
 
   color-scheme: dark;
 }
 
 /* --------------------------------------------------------------------------
-   2. Reapify dialect — scoped so Hub/Stream never inherit it
+   2. Reapify scope
    -------------------------------------------------------------------------- */
 .reapify-scope {
-  --app-bg: #000000;
-  --app-fg: #ffffff;
-  --app-accent: var(--emerald);
-  --app-accent-fg: #000000;
-  --app-panel: #121212;
-  --app-panel-2: #181818;
-  --app-border: rgba(255, 255, 255, 0.09);
+  --app-bg: #05060a;
+  --app-fg: #e9eef8;
+  --app-accent: var(--accent);
+  --app-accent-fg: var(--accent-ink);
+  --app-panel: #0a0d14;
+  --app-panel-2: #10141e;
+  --app-border: rgba(255, 255, 255, 0.08);
 
-  --sp-bg: #000000;
-  --sp-surface: #121212;
-  --sp-surface-2: #181818;
-  --sp-surface-3: #1f1f1f;
-  --sp-surface-4: #282828;
-  --sp-hover: rgba(255, 255, 255, 0.08);
-  --sp-text: #ffffff;
-  --sp-subdued: #a7a7a7;
-  --sp-faint: #6a6a6a;
-  --sp-divider: rgba(255, 255, 255, 0.1);
-  --sp-green: var(--emerald);
-  --sp-green-hover: var(--emerald-bright);
+  --sp-bg: #05060a;
+  --sp-surface: #0a0d14;
+  --sp-surface-2: #10141e;
+  --sp-surface-3: #171d2a;
+  --sp-surface-4: #1f2736;
+  --sp-hover: rgba(255, 255, 255, 0.07);
+  --sp-text: #e9eef8;
+  --sp-subdued: #94a2b8;
+  --sp-faint: #5c6980;
+  --sp-divider: rgba(255, 255, 255, 0.09);
+  --sp-green: var(--accent);
+  --sp-green-hover: var(--accent-bright);
   --sp-radius: 8px;
   --sp-radius-lg: 12px;
-  --sp-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --sp-dynamic-a: #1f3a2c;
-  --sp-dynamic-b: #0b0d0f;
+  --sp-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --sp-dynamic-a: #16223b;
+  --sp-dynamic-b: #05070c;
 }
 
 /* --------------------------------------------------------------------------
-   3. ReaperStream dialect
+   3. ReaperStream scope
    -------------------------------------------------------------------------- */
 .stream-scope {
-  --app-bg: #08080c;
-  --app-fg: #f4f6fb;
-  --app-accent: #70daf0;
-  --app-accent-fg: #04181d;
-  --app-panel: #101018;
-  --app-panel-2: #17171f;
+  --app-bg: #05060a;
+  --app-fg: #e9eef8;
+  --app-accent: var(--accent-2);
+  --app-accent-fg: #04121a;
+  --app-panel: #0a0d14;
+  --app-panel-2: #10141e;
   --app-border: rgba(255, 255, 255, 0.08);
 
-  --nf-bg: #08080c;
-  --nf-panel: #101018;
-  --nf-panel-2: #17171f;
-  --nf-text: #f4f6fb;
-  --nf-muted: #9aa3b5;
-  --nf-red: #e50914;
-  --nf-hover: rgba(255, 255, 255, 0.07);
+  --nf-bg: #05060a;
+  --nf-panel: #0a0d14;
+  --nf-panel-2: #10141e;
+  --nf-text: #e9eef8;
+  --nf-muted: #94a2b8;
+  --nf-red: var(--accent);
+  --nf-hover: rgba(255, 255, 255, 0.06);
 }
 
 /* --------------------------------------------------------------------------
@@ -290,28 +294,27 @@ ol {
 }
 
 :focus-visible {
-  outline: 2px solid var(--navi);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Navi-cyan focus glow — the single Ocarina flourish applied globally */
 .reapify-scope :focus-visible,
 .stream-scope :focus-visible {
-  outline: 2px solid var(--navi);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--navi-soft);
+  box-shadow: 0 0 0 4px var(--accent-2-soft);
 }
 
 ::selection {
-  background: var(--emerald);
-  color: #04150a;
+  background: var(--accent);
+  color: #fff;
 }
 
-/* Scrollbars — thin, dark, non-intrusive */
+/* Scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -324,14 +327,14 @@ ol {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: var(--r-full);
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.3);
   background-clip: content-box;
 }
 
@@ -408,9 +411,6 @@ ol {
   }
 }
 
-/* --------------------------------------------------------------------------
-   7. Print — nobody prints a music app, but be tidy about it
-   -------------------------------------------------------------------------- */
 @media print {
   body {
     overflow: visible;
