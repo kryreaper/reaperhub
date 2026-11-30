@@ -15,7 +15,15 @@ Three modules behind one PIN:
 | **Arcade** | Hosted browser games, embedded fullscreen with an exit bar. Currently ships PokeSurvivor. |
 
 No frameworks. No CDNs. No Google Fonts. No FontAwesome. No analytics. Inline SVG icons, system
-fonts, vanilla ES modules, ~90 KB of CSS and JS.
+fonts, vanilla ES modules.
+
+![Hub](docs/screenshots/hub.png)
+
+| Reapify | Album view |
+| --- | --- |
+| ![Reapify](docs/screenshots/reapify.png) | ![Album](docs/screenshots/album.png) |
+
+![ReaperStream](docs/screenshots/stream.png)
 
 ---
 
