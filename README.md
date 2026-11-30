@@ -3,7 +3,7 @@
 A private, zero-dependency media workspace that lives entirely on GitHub Pages and streams
 everything from one Google Drive vault.
 
-**Live site:** <https://kryreaper.github.io/>
+**Live site:** <https://kryreaper.github.io/reaperhub/>
 **Owner:** Kryreaper
 
 Three modules behind one PIN:
@@ -219,22 +219,19 @@ Linux cron:
 
 ## 7. Deploy to GitHub Pages
 
-This project is designed to live at the **root** of a user site: `https://kryreaper.github.io/`.
-All paths are relative, so it also works from a project repo (`/reaperhub/`) unchanged.
+This repo is published as a **project site**: `https://kryreaper.github.io/reaperhub/`.
+Every path is relative, so it works both under `/<repo>/` and at a domain root.
 
 ```powershell
 cd C:\Users\bendy\Desktop\reaperhub
-git add .
-git commit -m "feat: ReaperHub"
-git branch -M main
-
-# Option A — GitHub CLI
-gh auth login
-gh repo create kryreaper.github.io --public --source . --remote origin --push
-
-# Option B — plain git (create the empty public repo on github.com first)
-git remote add origin https://github.com/kryreaper/kryreaper.github.io.git
+git remote add origin https://github.com/kryreaper/reaperhub.git
 git push -u origin main
+```
+
+Or, with the GitHub CLI:
+
+```powershell
+gh repo create reaperhub --public --source . --remote origin --push
 ```
 
 Then **Settings → Pages → Build and deployment**:
@@ -245,8 +242,8 @@ Then **Settings → Pages → Build and deployment**:
 
 Pages serves the site in under a minute. `.nojekyll` is already there.
 
-> A repo named exactly `kryreaper.github.io` publishes to the domain root. If you cannot use that
-> name, any other repo name works too — the app just lives under `/<repo>/`.
+> Deployed at <https://kryreaper.github.io/reaperhub/>. Renaming the repo to `kryreaper.github.io`
+> would move it to the domain root with no code changes.
 
 ---
 
