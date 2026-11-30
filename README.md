@@ -17,6 +17,10 @@ Three modules behind one PIN:
 No frameworks. No CDNs. No Google Fonts. No FontAwesome. No analytics. Inline SVG icons, system
 fonts, vanilla ES modules.
 
+**Obsidian** is the design language: a black-blue canvas, a single electric-blue accent, cyan as
+the only highlight, tight radii and 1 px hairlines. The same tokens drive the hub, the lock
+screen, Reapify, ReaperStream and the arcade.
+
 ![Hub](docs/screenshots/hub.png)
 
 | Reapify | Album view |
@@ -33,7 +37,7 @@ fonts, vanilla ES modules.
 /
 ├── index.html                 # SPA shell: PIN lock + Hub + Reapify + ReaperStream + Arcade
 ├── css/
-│   ├── theme.css              # Design tokens (MD3 dark, Spotify dark, theatre)
+│   ├── theme.css              # Obsidian tokens: black canvas, electric blue, cyan
 │   └── components.css         # Cards, sidebar, player, drawers, modals, grids, responsive
 ├── js/
 │   ├── crypto.js              # PBKDF2 + AES-GCM lockbox for the root folder id
