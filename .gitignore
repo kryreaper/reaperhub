@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs / local env
+*.log
+.env
+.env.*
+
+# Node (not required by this project, just in case)
+node_modules/
+
+# Local QA artefacts
+_test_index.html
+*.tmp

@@ -1,0 +1,10 @@
+# Normalise line endings so GitHub Pages, Windows and Linux all see the same files.
+* text=auto eol=lf
+
+# Binary assets must never be converted.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.gif binary
+*.ico binary
