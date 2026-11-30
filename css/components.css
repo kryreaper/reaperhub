@@ -250,88 +250,6 @@
 /* --------------------------------------------------------------------------
    2. Hub topbar + brand
    -------------------------------------------------------------------------- */
-.hub {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface-0);
-}
-
-.hub-topbar {
-  position: relative;
-  z-index: var(--z-sticky);
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  height: var(--topbar-h);
-  padding: 0 clamp(16px, 4vw, 40px);
-  background: rgba(14, 17, 23, 0.72);
-  border-bottom: 1px solid var(--outline-soft);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
-
-.hub-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-
-.hub-brand-mark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-sm);
-  background: radial-gradient(120% 120% at 25% 0%, var(--surface-3), var(--surface-1));
-  border: 1px solid var(--outline-soft);
-  color: var(--emerald);
-}
-
-.hub-brand-mark svg {
-  width: 20px;
-  height: 20px;
-}
-
-.hub-brand-name {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.hub-nav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.hub-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  height: 38px;
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-full);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  color: var(--on-surface-variant);
-  transition: background var(--dur-2), color var(--dur-2);
-}
-
-.hub-nav-link:hover {
-  background: var(--surface-2);
-  color: var(--on-surface);
-}
-
-.hub-nav-link.is-active {
-  background: var(--surface-2);
-  color: var(--on-surface);
-  box-shadow: inset 0 0 0 1px var(--outline-soft);
-}
-
 .hub-icon-btn {
   width: 38px;
   height: 38px;
@@ -351,19 +269,6 @@
 /* --------------------------------------------------------------------------
    3. Hub content / hero
    -------------------------------------------------------------------------- */
-.hub-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 40px) 0;
-}
-
-.hub-inner {
-  max-width: var(--hub-max);
-  margin: 0 auto;
-  width: 100%;
-}
-
 /* --------------------------------------------------------------------------
    4. Buttons (shared)
    -------------------------------------------------------------------------- */
@@ -449,25 +354,6 @@
 /* --------------------------------------------------------------------------
    5. Hub module cards
    -------------------------------------------------------------------------- */
-.hub-section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  margin: var(--sp-8) 0 var(--sp-4);
-}
-
-.hub-section-title {
-  font-size: var(--fs-title);
-  letter-spacing: -0.02em;
-}
-
-.hub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--sp-4);
-}
-
 .module-card > * {
   position: relative;
   z-index: 1;
@@ -476,41 +362,6 @@
 /* --------------------------------------------------------------------------
    6. Hub footer
    -------------------------------------------------------------------------- */
-.hub-footer {
-  margin-top: var(--sp-9);
-  padding: var(--sp-6) 0 var(--sp-7);
-  border-top: 1px solid var(--outline-soft);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-  font-size: var(--fs-label);
-  color: var(--on-surface-faint);
-}
-
-.hub-footer-sig {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  color: var(--on-surface-variant);
-}
-
-.hub-footer-sig strong {
-  color: var(--on-surface);
-  font-weight: 600;
-}
-
-.hub-footer-links {
-  margin-left: auto;
-  display: flex;
-  gap: var(--sp-4);
-}
-
-.hub-footer-links button {
-  color: var(--on-surface-faint);
-  transition: color var(--dur-2);
-}
-
 .hub-footer-links button:hover {
   color: var(--on-surface);
 }
@@ -3927,133 +3778,6 @@ input[type="search"]::-webkit-search-decoration {
 /* ============================================================================
    28. Hub launcher
    ========================================================================== */
-.hub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 16px;
-  margin-bottom: 8px;
-}
-
-.app-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 248px;
-  padding: 28px;
-  text-align: left;
-  border-radius: var(--r-xl);
-  background: linear-gradient(180deg, var(--surface-1), var(--surface-0) 94%);
-  border: 1px solid var(--outline-soft);
-  overflow: hidden;
-  transition: transform var(--dur-3) var(--ease-emphasized),
-    border-color var(--dur-3), box-shadow var(--dur-3);
-}
-
-.app-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-3);
-  background: radial-gradient(80% 60% at 15% 0%, var(--tint, transparent), transparent 70%);
-}
-
-.app-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--outline-strong);
-  box-shadow: var(--elev-3);
-}
-
-.app-card:hover::before {
-  opacity: 1;
-}
-
-.app-card:active {
-  transform: translateY(-1px) scale(0.995);
-}
-
-.app-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.app-card-icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--outline-soft);
-  color: var(--accent, var(--emerald));
-  transition: transform var(--dur-3) var(--ease-spring);
-}
-
-.app-card:hover .app-card-icon {
-  transform: scale(1.06) rotate(-4deg);
-}
-
-.app-card-icon .icon {
-  width: 24px;
-  height: 24px;
-}
-
-.app-card-title {
-  margin-top: 22px;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--on-surface);
-}
-
-.app-card-desc {
-  margin-top: 6px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--on-surface-variant);
-}
-
-.app-card-foot {
-  margin-top: auto;
-  padding-top: 24px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--on-surface);
-}
-
-.app-card-foot .icon {
-  transition: transform var(--dur-2) var(--ease-standard);
-}
-
-.app-card:hover .app-card-foot .icon {
-  transform: translateX(4px);
-}
-
-.app-card--music {
-  --tint: rgba(29, 185, 84, 0.16);
-  --accent: var(--emerald);
-}
-
-.app-card--video {
-  --tint: rgba(229, 9, 20, 0.14);
-  --accent: #e50914;
-}
-
-.app-card--games {
-  --tint: rgba(112, 218, 240, 0.14);
-  --accent: var(--navi);
-}
-
-.hub-section-head h2 {
-  margin: 0;
-}
-
 @media (max-width: 620px) {
   .app-card {
     min-height: 200px;
@@ -4063,5 +3787,362 @@ input[type="search"]::-webkit-search-decoration {
   .app-card-title {
     margin-top: 16px;
     font-size: 1.15rem;
+  }
+}
+
+/* ============================================================================
+   29. Hub — Material 3
+   Top app bar, tonal cards, list rows. No gradients, no glows, no lift.
+   ========================================================================== */
+.hub {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-0);
+}
+
+/* --- Top app bar --------------------------------------------------------- */
+.hub-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--outline-soft);
+}
+
+.hub-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border-radius: var(--r-sm);
+}
+
+.hub-brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--emerald);
+}
+
+.hub-brand-mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hub-brand-name {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+}
+
+.hub-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hub-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-full);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  transition: background var(--dur-2), color var(--dur-2);
+}
+
+.hub-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-surface);
+}
+
+.hub-nav-link.is-active {
+  background: var(--surface-2);
+  color: var(--on-surface);
+}
+
+/* --- Body ---------------------------------------------------------------- */
+.hub-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 24px 40px;
+}
+
+.hub-inner {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub-page-title {
+  margin: 0 0 20px;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--on-surface);
+}
+
+/* --- App cards ----------------------------------------------------------- */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  text-align: left;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  border: 1px solid transparent;
+  transition: background var(--dur-2), border-color var(--dur-2), box-shadow var(--dur-2);
+}
+
+.app-card:hover {
+  background: var(--surface-2);
+  border-color: var(--outline-soft);
+  box-shadow: var(--elev-1);
+}
+
+.app-card:active {
+  background: var(--surface-3);
+}
+
+.app-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--tint, rgba(29, 185, 84, 0.12));
+  color: var(--accent, var(--emerald));
+}
+
+.app-card-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.app-card-title {
+  margin-top: 16px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.app-card-desc {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--on-surface-variant);
+}
+
+.app-card-action {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--accent, var(--emerald));
+}
+
+.app-card-action .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-2);
+}
+
+.app-card:hover .app-card-action .icon {
+  transform: translateX(3px);
+}
+
+.app-card--music {
+  --tint: rgba(29, 185, 84, 0.12);
+  --accent: var(--emerald);
+}
+
+.app-card--video {
+  --tint: rgba(229, 9, 20, 0.12);
+  --accent: #f2545b;
+}
+
+.app-card--games {
+  --tint: rgba(112, 218, 240, 0.12);
+  --accent: var(--navi);
+}
+
+/* --- Sections ------------------------------------------------------------ */
+.hub-section {
+  margin-top: 32px;
+  margin-bottom: 40px;
+}
+
+.hub-section-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.hub-games {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  border: 1px solid var(--outline-soft);
+}
+
+.game-row-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(112, 218, 240, 0.12);
+  color: var(--navi);
+}
+
+.game-row-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.game-row-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.game-row-name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--on-surface);
+}
+
+.game-row-desc {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+.game-row-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
+/* --- Footer -------------------------------------------------------------- */
+.hub-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--outline-soft);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--on-surface-faint);
+}
+
+.hub-footer-sig strong {
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+.hub-footer-links {
+  margin-left: auto;
+}
+
+.hub-footer-links button {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.hub-footer-links button:hover {
+  color: var(--on-surface);
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hub-nav-link {
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 620px) {
+  .hub-topbar {
+    height: 60px;
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .hub-nav {
+    display: none;
+  }
+
+  .hub-brand-name {
+    font-size: 1.125rem;
+  }
+
+  .hub-scroll {
+    padding: 20px 16px 32px;
+  }
+
+  .hub-page-title {
+    margin-bottom: 16px;
+    font-size: 1.5rem;
+  }
+
+  .app-card {
+    padding: 16px;
+  }
+
+  .game-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .game-row-actions {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .game-row-actions .btn {
+    flex: 1 1 auto;
   }
 }

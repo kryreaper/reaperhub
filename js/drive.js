@@ -26,7 +26,7 @@ export const DRIVE_API_KEY = 'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE';
 
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 
 /** Hard ceiling so a pathological folder cannot hang a phone. */
 const MAX_ITEMS = 20000;
@@ -498,7 +498,7 @@ class DriveClient {
 
     return {
       id: resolved.id,
-      name: resolved.name,
+      name: String(resolved.name).trim(),
       mimeType: resolved.mimeType,
       size: Number(resolved.size) || 0,
       createdTime: resolved.createdTime || '',

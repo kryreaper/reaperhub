@@ -417,7 +417,33 @@ function theaterNext() {
  * Navigation
  * =========================================================================== */
 
+function currentSegments() {
+  const raw = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .trim();
+  if (!raw) return [];
+  const parts = raw.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
+  return parts[0] === 'stream' ? parts.slice(1) : [];
+}
+
+function hashForView(view) {
+  if (view.type === 'category') return `#/stream/category/${encodeURIComponent(view.id)}`;
+  if (view.type === 'continue') return '#/stream/continue';
+  if (view.type === 'search') return '#/stream/search';
+  return '#/stream';
+}
+
+/** Navigate by hash; app.js re-enters through applyRoute(). */
 function setView(view) {
+  const target = hashForView(view);
+  if (window.location.hash === target) {
+    applyView(view);
+    return;
+  }
+  window.location.hash = target;
+}
+
+function applyView(view) {
   state.view = view;
   if (view.type === 'category') state.categoryId = view.id;
   if (view.type === 'search') {
@@ -429,6 +455,18 @@ function setView(view) {
     const rail = state.els.rail;
     if (rail) rail.classList.remove('is-open');
   }
+}
+
+/**
+ * @param {string[]} parts segments after "stream"
+ */
+function applyMediaRoute(parts) {
+  if (!state.mounted) return;
+  const [kind, id] = parts;
+  if (kind === 'category' && drive.getCategory(id)) applyView({ type: 'category', id });
+  else if (kind === 'continue') applyView({ type: 'continue' });
+  else if (kind === 'search') applyView({ type: 'search' });
+  else applyView({ type: 'home' });
 }
 
 function handleClick(event) {
@@ -459,8 +497,12 @@ function bind() {
     state.query = els.search.value;
     window.clearTimeout(bind.timer);
     bind.timer = window.setTimeout(() => {
-      if (state.view.type !== 'search') state.view = { type: 'search' };
-      render();
+      if (!state.query.trim()) {
+        if (state.view.type === 'search') setView({ type: 'home' });
+        return;
+      }
+      if (state.view.type !== 'search') setView({ type: 'search' });
+      else render();
     }, 140);
   });
 
@@ -579,12 +621,15 @@ export const media = {
 
   onLibraryUpdated() {
     if (!state.mounted) return;
-    render();
+    applyMediaRoute(currentSegments());
   },
 
-  show() {
-    if (!state.mounted) return;
-    if (drive.library) render();
+  /**
+   * Called by app.js for every #/stream/... route.
+   * @param {string[]} parts
+   */
+  applyRoute(parts) {
+    applyMediaRoute(parts);
   },
 
   exitTheater() {

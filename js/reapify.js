@@ -360,8 +360,6 @@ const state = {
   mounted: false,
   ctx: null,
   view: { type: 'home' },
-  history: [{ type: 'home' }],
-  historyIndex: 0,
   liked: new Set(Store.get(K.liked, [])),
   playlists: Array.isArray(Store.get(K.playlists, [])) ? Store.get(K.playlists, []) : [],
   sources: Array.isArray(Store.get(K.sources, [])) ? Store.get(K.sources, []) : [],
@@ -1615,40 +1613,98 @@ function isEntryActive(entry) {
  * 10. Navigation
  * =========================================================================== */
 
-function setView(view, { push = true } = {}) {
-  state.view = view;
-  if (push) {
-    state.history = state.history.slice(0, state.historyIndex + 1);
-    state.history.push(view);
-    state.historyIndex = state.history.length - 1;
+function currentSegments() {
+  const raw = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .trim();
+  if (!raw) return [];
+  const parts = raw.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
+  return parts[0] === 'reapify' ? parts.slice(1) : [];
+}
+
+/**
+ * Canonical hash for a view, e.g. #/reapify/album/<id>.
+ * The URL is the single source of truth, so deep links and the browser's
+ * back/forward buttons behave exactly like in-app navigation.
+ */
+function hashForView(view) {
+  const base = '#/reapify';
+  switch (view && view.type) {
+    case 'album':
+      return `${base}/album/${encodeURIComponent(view.id)}`;
+    case 'artist':
+      return `${base}/artist/${encodeURIComponent(view.id)}`;
+    case 'playlist':
+      return `${base}/playlist/${encodeURIComponent(view.id)}`;
+    case 'liked':
+      return `${base}/liked`;
+    case 'search':
+      return `${base}/search`;
+    case 'library':
+      return `${base}/library`;
+    case 'smart':
+      return `${base}/smart/${encodeURIComponent(view.id)}`;
+    case 'home':
+    default:
+      return base;
   }
+}
+
+/** Navigate by hash; app.js re-enters through applyRoute(). */
+function setView(view) {
+  const target = hashForView(view);
+  if (window.location.hash === target) {
+    applyView(view);
+    return;
+  }
+  window.location.hash = target;
+}
+
+/** Render the view the URL already points at. */
+function applyView(view) {
+  state.view = view;
   updateNavButtons();
   render();
   renderSidebar();
-  if (window.innerWidth <= 900) els.sidebar.classList.remove('is-open');
+  if (window.innerWidth <= 900) {
+    els.sidebar.classList.remove('is-open');
+    els.shell.classList.remove('is-sidebar-open');
+  }
+}
+
+/**
+ * @param {string[]} parts segments after "reapify"
+ */
+function applyReapifyRoute(parts) {
+  if (!state.mounted) return;
+  const [kind, id] = parts;
+  let view = { type: 'home' };
+
+  if (kind === 'album' && drive.getAlbum(id)) view = { type: 'album', id };
+  else if (kind === 'artist' && drive.getArtist(id)) view = { type: 'artist', id };
+  else if (kind === 'playlist' && playlistById(id)) view = { type: 'playlist', id };
+  else if (kind === 'liked') view = { type: 'liked' };
+  else if (kind === 'search') view = { type: 'search' };
+  else if (kind === 'library') view = { type: 'library' };
+  else if (kind === 'smart' && (id === 'recent' || id === 'extended')) {
+    view = { type: 'smart', id };
+  }
+
+  applyView(view);
 }
 
 function goBack() {
-  if (state.historyIndex <= 0) return;
-  state.historyIndex -= 1;
-  state.view = state.history[state.historyIndex];
-  updateNavButtons();
-  render();
-  renderSidebar();
+  window.history.back();
 }
 
 function goForward() {
-  if (state.historyIndex >= state.history.length - 1) return;
-  state.historyIndex += 1;
-  state.view = state.history[state.historyIndex];
-  updateNavButtons();
-  render();
-  renderSidebar();
+  window.history.forward();
 }
 
 function updateNavButtons() {
-  els.backBtn.disabled = state.historyIndex <= 0;
-  els.fwdBtn.disabled = state.historyIndex >= state.history.length - 1;
+  if (!els.backBtn) return;
+  els.backBtn.disabled = false;
+  els.fwdBtn.disabled = false;
 }
 
 function openAlbum(id) {
@@ -2461,8 +2517,6 @@ function bindUI() {
   els.libList.addEventListener('click', handleLibClick);
   els.libList.addEventListener('keydown', handleLibKeydown);
 
-  els.backBtn.addEventListener('click', goBack);
-  els.fwdBtn.addEventListener('click', goForward);
 
   els.playBtn.addEventListener('click', togglePlay);
   els.nextBtn.addEventListener('click', () => advance(1));
@@ -2700,19 +2754,16 @@ export const reapify = {
   /** Called after app.js finished loading the index. */
   onLibraryUpdated() {
     if (!state.mounted) return;
-    renderSidebar();
     renderSources();
-    render();
-    updateNavButtons();
+    applyReapifyRoute(currentSegments());
   },
 
-  /** Called when the user opens the Reapify view. */
-  show() {
-    if (!state.mounted) return;
-    if (drive.library) {
-      renderSidebar();
-      render();
-    }
+  /**
+   * Called by app.js for every #/reapify/... route.
+   * @param {string[]} parts
+   */
+  applyRoute(parts) {
+    applyReapifyRoute(parts);
   },
 
   /** Persisted extra Drive sources, used by app.js for the initial crawl. */

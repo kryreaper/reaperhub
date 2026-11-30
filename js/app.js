@@ -364,11 +364,29 @@ function arcadeCard(game, { compact = false } = {}) {
   </div>`;
 }
 
+function gameRow(game) {
+  return `<div class="game-row">
+    <span class="game-row-icon">
+      <svg class="icon"><use href="#${esc(game.icon || 'i-gamepad')}" /></svg>
+    </span>
+    <span class="game-row-text">
+      <span class="game-row-name">${esc(game.name)}</span>
+      <span class="game-row-desc">${esc(game.description)}</span>
+    </span>
+    <span class="game-row-actions">
+      <button class="btn btn--filled btn--sm" type="button" data-arcade-play="${esc(game.id)}">
+        <svg class="icon icon--sm icon--fill"><use href="#i-play" /></svg> Play
+      </button>
+      <a class="btn btn--outlined btn--sm" href="${esc(game.url)}" target="_blank" rel="noopener noreferrer">
+        <svg class="icon icon--sm"><use href="#i-external" /></svg> New tab
+      </a>
+    </span>
+  </div>`;
+}
+
 function renderArcade() {
-  const grid = $('#hub-arcade-grid');
-  if (grid) {
-    grid.innerHTML = ARCADE_GAMES.map((game) => arcadeCard(game)).join('');
-  }
+  const list = $('#hub-arcade-grid');
+  if (list) list.innerHTML = ARCADE_GAMES.map(gameRow).join('');
 }
 
 function openArcadePicker() {
@@ -466,24 +484,26 @@ async function syncLibrary(options = {}) {
  * Router
  * =========================================================================== */
 
-function currentRoute() {
-  const raw = String(window.location.hash || '').replace(/^#\/?/, '').trim();
-  const route = raw.split('/')[0];
-  return ROUTES.includes(route) ? route : 'hub';
+function routeSegments() {
+  const raw = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .trim();
+  if (!raw) return [];
+  return raw.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
 }
 
 function go(route) {
   if (!ROUTES.includes(route)) return;
   const target = `#/${route}`;
-  if (window.location.hash === target) {
-    applyRoute();
-  } else {
-    window.location.hash = target;
-  }
+  if (window.location.hash === target) applyRoute();
+  else window.location.hash = target;
 }
 
 function applyRoute() {
-  const route = currentRoute();
+  const parts = routeSegments();
+  const route = ROUTES.includes(parts[0]) ? parts[0] : 'hub';
+  const rest = route === parts[0] ? parts.slice(1) : [];
+
   state.route = route;
 
   $$('.view').forEach((view) => view.classList.toggle('is-active', view.id === `view-${route}`));
@@ -494,8 +514,8 @@ function applyRoute() {
   if (route !== 'stream') media.exitTheater();
   if (route !== 'hub') closeArcade();
 
-  if (route === 'reapify') reapify.show();
-  if (route === 'stream') media.show();
+  if (route === 'reapify') reapify.applyRoute(rest);
+  if (route === 'stream') media.applyRoute(rest);
 
   document.title =
     route === 'reapify' ? 'Reapify — ReaperHub' : route === 'stream' ? 'ReaperStream — ReaperHub' : 'ReaperHub';
@@ -637,7 +657,6 @@ async function unlock(folderId) {
     mountModules();
     bindGlobal();
     renderArcade();
-    go(currentRoute());
   }
 
   applyRoute();

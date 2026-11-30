@@ -66,6 +66,14 @@ python -m http.server 8765
 
 Default PIN: **`2026`**
 
+### Routes
+
+`#/hub`, `#/reapify` and `#/stream` are the top level. Every inner view has a URL as well:
+`#/reapify/album/<id>`, `#/reapify/artist/<id>`, `#/reapify/playlist/<id>`, `#/reapify/liked`,
+`#/reapify/search`, `#/reapify/library`, `#/stream/category/<id>`, `#/stream/continue`,
+`#/stream/search`. The URL is the single source of truth, so the browser's back/forward buttons,
+refresh and bookmarks all behave like normal navigation.
+
 ---
 
 ## 3. How the PIN lock works

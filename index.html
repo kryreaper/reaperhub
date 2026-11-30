@@ -157,6 +157,12 @@
       <symbol id="i-arrow-right" viewBox="0 0 24 24">
         <path d="M4.5 12h15M13.5 5.5 20 12l-6.5 6.5" />
       </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="4.5" y="4.5" width="6" height="6" rx="1.6" />
+        <rect x="13.5" y="4.5" width="6" height="6" rx="1.6" />
+        <rect x="4.5" y="13.5" width="6" height="6" rx="1.6" />
+        <rect x="13.5" y="13.5" width="6" height="6" rx="1.6" />
+      </symbol>
       <symbol id="i-menu" viewBox="0 0 24 24">
         <path d="M4 7h16M4 12h16M4 17h16" />
       </symbol>
@@ -296,28 +302,24 @@
           </a>
 
           <nav class="hub-nav" aria-label="Primary">
-            <a class="hub-nav-link is-active" href="#/hub" data-route="hub">
-              <svg class="icon icon--sm"><use href="#i-home" /></svg><span>Home</span>
-            </a>
-            <a class="hub-nav-link" href="#/reapify" data-route="reapify">
-              <svg class="icon icon--sm"><use href="#i-music" /></svg><span>Music</span>
-            </a>
-            <a class="hub-nav-link" href="#/stream" data-route="stream">
-              <svg class="icon icon--sm"><use href="#i-film" /></svg><span>Stream</span>
-            </a>
+            <a class="hub-nav-link is-active" href="#/hub" data-route="hub">Home</a>
+            <a class="hub-nav-link" href="#/reapify" data-route="reapify">Music</a>
+            <a class="hub-nav-link" href="#/stream" data-route="stream">Stream</a>
           </nav>
         </header>
 
         <div class="hub-scroll" id="hub-scroll">
           <div class="hub-inner">
+            <h1 class="hub-page-title">Home</h1>
+
             <div class="hub-grid">
               <button class="app-card app-card--music" type="button" data-route="reapify">
                 <span class="app-card-icon">
                   <svg class="icon"><use href="#i-music" /></svg>
                 </span>
                 <span class="app-card-title">Reapify</span>
-                <span class="app-card-desc">Music, playlists and synced lyrics.</span>
-                <span class="app-card-foot">
+                <span class="app-card-desc">Music, playlists and synced lyrics</span>
+                <span class="app-card-action">
                   Open
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
@@ -328,8 +330,8 @@
                   <svg class="icon"><use href="#i-film" /></svg>
                 </span>
                 <span class="app-card-title">ReaperStream</span>
-                <span class="app-card-desc">Videos, streams and series.</span>
-                <span class="app-card-foot">
+                <span class="app-card-desc">Videos, streams and series</span>
+                <span class="app-card-action">
                   Open
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
@@ -340,24 +342,21 @@
                   <svg class="icon"><use href="#i-gamepad" /></svg>
                 </span>
                 <span class="app-card-title">Arcade</span>
-                <span class="app-card-desc">Browser games.</span>
-                <span class="app-card-foot">
+                <span class="app-card-desc">Browser games</span>
+                <span class="app-card-action">
                   Play
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
             </div>
 
-            <div class="hub-section-head">
+            <section class="hub-section">
               <h2 class="hub-section-title">Games</h2>
-            </div>
-            <div class="arcade-grid" id="hub-arcade-grid"></div>
+              <div class="hub-games" id="hub-arcade-grid"></div>
+            </section>
 
             <footer class="hub-footer">
-              <span class="hub-footer-sig">
-                <svg class="icon icon--sm"><use href="#i-mark" /></svg>
-                Built by <strong>Kryreaper</strong>
-              </span>
+              <span class="hub-footer-sig">Built by <strong>Kryreaper</strong></span>
               <nav class="hub-footer-links" aria-label="Footer">
                 <button type="button" data-action="about">About</button>
               </nav>
@@ -442,6 +441,9 @@
               </button>
             </div>
             <div class="sp-top-right">
+              <a class="sp-text-btn" href="#/hub" data-route="hub" title="ReaperHub home" aria-label="ReaperHub home">
+                <svg class="icon"><use href="#i-grid" /></svg><span>Hub</span>
+              </a>
               <button class="sp-text-btn" type="button" id="rp-sync" title="Re-crawl Google Drive">
                 <svg class="icon"><use href="#i-refresh" /></svg><span>Sync Drive</span>
               </button>
