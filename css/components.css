@@ -5255,3 +5255,120 @@ input[type="search"]::-webkit-search-decoration {
     justify-content: flex-end;
   }
 }
+
+/* ============================================================================
+   39. Reapify — home actions, new playlist, lyrics affordance
+   ========================================================================== */
+.rp-home-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.rp-home-copy {
+  min-width: 0;
+}
+
+.rp-home-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.rp-home-actions .btn {
+  gap: 6px;
+}
+
+.sp-new-playlist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 8px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sp-subdued);
+  transition: background var(--dur-2), color var(--dur-2);
+}
+
+.sp-new-playlist:hover {
+  background: var(--sp-surface-2);
+  color: var(--sp-text);
+}
+
+.sp-new-playlist-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(46, 123, 255, 0.14);
+  color: var(--accent);
+}
+
+.pl-lyrics-btn {
+  width: auto;
+  padding: 0 10px;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-full);
+}
+
+.pl-lyrics-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Keep lyrics reachable on phones, where the rest of the right cluster hides. */
+@media (max-width: 900px) {
+  .sp-player {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .pl-center {
+    order: 2;
+  }
+
+  .pl-right {
+    display: flex;
+    order: 3;
+  }
+
+  .pl-right #pl-queue,
+  .pl-right .pl-volume,
+  .pl-right #pl-mute {
+    display: none;
+  }
+
+  .pl-lyrics-btn {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pl-lyrics-label {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .rp-home-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .rp-home-actions {
+    width: 100%;
+  }
+
+  .rp-home-actions .btn {
+    flex: 1 1 auto;
+  }
+}
