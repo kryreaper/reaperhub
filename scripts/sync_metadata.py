@@ -2112,6 +2112,22 @@ def sync_metadata(
     cover_client = CoverClient(session) if covers_enabled else None
     lyrics_client = LyricsClient(session) if lyrics_enabled else None
 
+    # Checkpoint progress to disk so an interrupted long run still leaves a
+    # usable catalog (the app reads this file directly).
+    checkpoint_every = 5
+    pending_checkpoint = 0
+
+    def checkpoint() -> None:
+        nonlocal pending_checkpoint
+        if args.dry_run:
+            pending_checkpoint = 0
+            return
+        try:
+            write_catalog(CATALOG_PATH, catalog, utc_now_iso())
+        except Exception as exc:  # pragma: no cover - best effort
+            log("checkpoint failed: {0}".format(exc), LOG_WARNING)
+        pending_checkpoint = 0
+
     if covers_enabled and cover_client is not None:
         total = len(albums)
         for index, album in enumerate(albums, start=1):
@@ -2130,6 +2146,10 @@ def sync_metadata(
                 )
                 if args.verbose:
                     traceback.print_exc()
+            pending_checkpoint += 1
+            if pending_checkpoint >= checkpoint_every:
+                checkpoint()
+        checkpoint()
         finish_progress()
 
     if lyrics_enabled and lyrics_client is not None:
@@ -2173,6 +2193,10 @@ def sync_metadata(
                     )
                     if args.verbose:
                         traceback.print_exc()
+                pending_checkpoint += 1
+                if pending_checkpoint >= 50:
+                    checkpoint()
+        checkpoint()
         finish_progress()
         if limit_reached:
             log("track limit reached; remaining lyrics were not processed")

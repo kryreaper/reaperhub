@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "last_sync": "2026-11-30T04:33:33Z",
+  "last_sync": "2026-12-01T15:29:55Z",
   "albums": {
+    "flat_07476d37": {
+      "artist": "Chromatics",
+      "album": "Chromatics",
+      "cover": "assets/covers/flat_07476d37.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_082a9853": {
+      "artist": "Amy Turk",
+      "album": "Amy Turk",
+      "cover": "assets/covers/flat_082a9853.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_09dd93ea": {
+      "artist": "Clarion",
+      "album": "Clarion",
+      "cover": "assets/covers/flat_09dd93ea.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
     "flat_0ca3e655": {
       "artist": "50 Cent",
       "album": "50 Cent",
@@ -10,6 +37,330 @@
       "virtual": true,
       "source": "itunes",
       "updated_at": "2026-11-30T04:33:33Z"
+    },
+    "flat_15bebced": {
+      "artist": "Bear Ghost",
+      "album": "Bear Ghost",
+      "cover": "assets/covers/flat_15bebced.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_1a3f210a": {
+      "artist": "Chase Atlantic",
+      "album": "Chase Atlantic",
+      "cover": "assets/covers/flat_1a3f210a.jpg",
+      "tracks": 7,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_1a4b7042": {
+      "artist": "BJ Lips",
+      "album": "BJ Lips",
+      "cover": "assets/covers/flat_1a4b7042.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_2167d063": {
+      "artist": "Bryson Tiller",
+      "album": "Bryson Tiller",
+      "cover": "assets/covers/flat_2167d063.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_2a6eb76e": {
+      "artist": "Beyoncé",
+      "album": "Beyoncé",
+      "cover": "assets/covers/flat_2a6eb76e.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_2c9409d2": {
+      "artist": "Alej",
+      "album": "Alej",
+      "cover": "assets/covers/flat_2c9409d2.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_2f0ae3c6": {
+      "artist": "Canserbero",
+      "album": "Canserbero",
+      "cover": "assets/covers/flat_2f0ae3c6.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_31b20b05": {
+      "artist": "blackbear",
+      "album": "blackbear",
+      "cover": "assets/covers/flat_31b20b05.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_3e082622": {
+      "artist": "C418",
+      "album": "C418",
+      "cover": "assets/covers/flat_3e082622.jpg",
+      "tracks": 3,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_405c3b5f": {
+      "artist": "Childish Gambino",
+      "album": "Childish Gambino",
+      "cover": "assets/covers/flat_405c3b5f.jpg",
+      "tracks": 2,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_430665d4": {
+      "artist": "Avant",
+      "album": "Avant",
+      "cover": "assets/covers/flat_430665d4.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_443e46e6": {
+      "artist": "Brooksie",
+      "album": "Brooksie",
+      "cover": "assets/covers/flat_443e46e6.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_452cc204": {
+      "artist": "Chezile",
+      "album": "Chezile",
+      "cover": "assets/covers/flat_452cc204.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_4669ebf4": {
+      "artist": "Aljadaqui",
+      "album": "Aljadaqui",
+      "cover": "assets/covers/flat_4669ebf4.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_471a146f": {
+      "artist": "beabadoobee",
+      "album": "beabadoobee",
+      "cover": "assets/covers/flat_471a146f.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_490d9cea": {
+      "artist": "Ciara",
+      "album": "Ciara",
+      "cover": "assets/covers/flat_490d9cea.jpg",
+      "tracks": 2,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_5034c6bf": {
+      "artist": "Ayingel",
+      "album": "Ayingel",
+      "cover": "assets/covers/flat_5034c6bf.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_5269d627": {
+      "artist": "Brent Faiyaz",
+      "album": "Brent Faiyaz",
+      "cover": "assets/covers/flat_5269d627.jpg",
+      "tracks": 5,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_58d6ac15": {
+      "artist": "B.o.B",
+      "album": "B.o.B",
+      "cover": "assets/covers/flat_58d6ac15.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_6529c5c8": {
+      "artist": "A$AP Rocky",
+      "album": "A$AP Rocky",
+      "cover": "assets/covers/flat_6529c5c8.jpg",
+      "tracks": 5,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_65d2f2ea": {
+      "artist": "Angus & Julia Stone",
+      "album": "Angus & Julia Stone",
+      "cover": "assets/covers/flat_65d2f2ea.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_6a461513": {
+      "artist": "Chris Jedi",
+      "album": "Chris Jedi",
+      "cover": "assets/covers/flat_6a461513.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_6fbf3efb": {
+      "artist": "Chris Brown",
+      "album": "Chris Brown",
+      "cover": "assets/covers/flat_6fbf3efb.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_76183b81": {
+      "artist": "Bruno Major",
+      "album": "Bruno Major",
+      "cover": "assets/covers/flat_76183b81.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_799a365c": {
+      "artist": "Cassie",
+      "album": "Cassie",
+      "cover": "assets/covers/flat_799a365c.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_7e50c141": {
+      "artist": "BXNFXM",
+      "album": "BXNFXM",
+      "cover": "assets/covers/flat_7e50c141.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_7fcc12c6": {
+      "artist": "Arctic Monkeys",
+      "album": "Arctic Monkeys",
+      "cover": "assets/covers/flat_7fcc12c6.jpg",
+      "tracks": 8,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_86cc0153": {
+      "artist": "Beach Weather",
+      "album": "Beach Weather",
+      "cover": "assets/covers/flat_86cc0153.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_883511dc": {
+      "artist": "Bedroom",
+      "album": "Bedroom",
+      "cover": "assets/covers/flat_883511dc.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_8a94cbf8": {
+      "artist": "Chris Isaak",
+      "album": "Chris Isaak",
+      "cover": "assets/covers/flat_8a94cbf8.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_8cb2ffda": {
+      "artist": "Berioska",
+      "album": "Berioska",
+      "cover": "assets/covers/flat_8cb2ffda.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_9191ebd5": {
+      "artist": "Andy Angel",
+      "album": "Andy Angel",
+      "cover": "assets/covers/flat_9191ebd5.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_964cfc11": {
+      "artist": "A Flock Of Seagulls",
+      "album": "A Flock Of Seagulls",
+      "cover": "assets/covers/flat_964cfc11.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_97858fbd": {
+      "artist": "Akon",
+      "album": "Akon",
+      "cover": "assets/covers/flat_97858fbd.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_995870f6": {
+      "artist": "addie dunworth",
+      "album": "addie dunworth",
+      "cover": "assets/covers/flat_995870f6.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_9acfcfdf": {
+      "artist": "adore",
+      "album": "adore",
+      "cover": "assets/covers/flat_9acfcfdf.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
     },
     "flat_9d647c8a": {
       "artist": "2Pac",
@@ -20,6 +371,33 @@
       "source": "itunes",
       "updated_at": "2026-11-30T04:33:33Z"
     },
+    "flat_a9e47234": {
+      "artist": "Charli xcx",
+      "album": "Charli xcx",
+      "cover": "assets/covers/flat_a9e47234.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_addc11ca": {
+      "artist": "Alice Deejay",
+      "album": "Alice Deejay",
+      "cover": "assets/covers/flat_addc11ca.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_b6a257a7": {
+      "artist": "Cigarettes After Sex",
+      "album": "Cigarettes After Sex",
+      "cover": "assets/covers/flat_b6a257a7.jpg",
+      "tracks": 5,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
     "flat_b768b322": {
       "artist": "88rising",
       "album": "88rising",
@@ -29,6 +407,69 @@
       "source": "itunes",
       "updated_at": "2026-11-30T04:33:33Z"
     },
+    "flat_b9a91832": {
+      "artist": "Chris Grey",
+      "album": "Chris Grey",
+      "cover": "assets/covers/flat_b9a91832.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_be2dcfbb": {
+      "artist": "Bell Biv DeVoe",
+      "album": "Bell Biv DeVoe",
+      "cover": "assets/covers/flat_be2dcfbb.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_c869f15f": {
+      "artist": "Billie Eilish",
+      "album": "Billie Eilish",
+      "cover": "assets/covers/flat_c869f15f.jpg",
+      "tracks": 6,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_c8ae5358": {
+      "artist": "Clavero",
+      "album": "Clavero",
+      "cover": "assets/covers/flat_c8ae5358.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_ca35c098": {
+      "artist": "ALI",
+      "album": "ALI",
+      "cover": "assets/covers/flat_ca35c098.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_ca37054c": {
+      "artist": "Current Joys",
+      "album": "Current Joys",
+      "cover": "assets/covers/flat_ca37054c.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_d402a435": {
+      "artist": "Bruno Mars",
+      "album": "Bruno Mars",
+      "cover": "assets/covers/flat_d402a435.jpg",
+      "tracks": 3,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
     "flat_d566f4f0": {
       "artist": "13Aurora",
       "album": "13Aurora",
@@ -37,6 +478,123 @@
       "virtual": true,
       "source": "itunes",
       "updated_at": "2026-11-30T04:33:33Z"
+    },
+    "flat_da33af1f": {
+      "artist": "Bella Kay",
+      "album": "Bella Kay",
+      "cover": "assets/covers/flat_da33af1f.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_da88db37": {
+      "artist": "Bad Bunny",
+      "album": "Bad Bunny",
+      "cover": "assets/covers/flat_da88db37.jpg",
+      "tracks": 4,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_db24abd3": {
+      "artist": "BONES",
+      "album": "BONES",
+      "cover": "assets/covers/flat_db24abd3.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_dd3beeaf": {
+      "artist": "AJR",
+      "album": "AJR",
+      "cover": "assets/covers/flat_dd3beeaf.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_e33af76f": {
+      "artist": "Badger",
+      "album": "Badger",
+      "cover": "assets/covers/flat_e33af76f.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_e4463df0": {
+      "artist": "Coldplay",
+      "album": "Coldplay",
+      "cover": "assets/covers/flat_e4463df0.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "itunes",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_e68669fa": {
+      "artist": "Arcángel",
+      "album": "Arcángel",
+      "cover": "assets/covers/flat_e68669fa.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_eaf762a0": {
+      "artist": "Al2 El Aldeano",
+      "album": "Al2 El Aldeano",
+      "cover": "assets/covers/flat_eaf762a0.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_ebac0d7b": {
+      "artist": "Blondie",
+      "album": "Blondie",
+      "cover": "assets/covers/flat_ebac0d7b.jpg",
+      "tracks": 2,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_ebefbcf6": {
+      "artist": "Blood Orange",
+      "album": "Blood Orange",
+      "cover": "assets/covers/flat_ebefbcf6.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_ed5d3c1b": {
+      "artist": "Beach House",
+      "album": "Beach House",
+      "cover": "assets/covers/flat_ed5d3c1b.jpg",
+      "tracks": 3,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_f41e4469": {
+      "artist": "AC DC",
+      "album": "AC DC",
+      "cover": "assets/covers/flat_f41e4469.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
+    },
+    "flat_f5c8faaa": {
+      "artist": "BØRNS",
+      "album": "BØRNS",
+      "cover": "assets/covers/flat_f5c8faaa.jpg",
+      "tracks": 1,
+      "virtual": true,
+      "source": "cache",
+      "updated_at": "2026-12-01T15:28:24Z"
     }
   },
   "lyrics": {
