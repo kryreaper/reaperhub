@@ -10,8 +10,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>ReaperHub</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060A'/%3E%3Cpath d='M11 21V11l10 5-10 5z' fill='%232E7BFF'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./css/theme.css?v=20261130b" />
-  <link rel="stylesheet" href="./css/components.css?v=20261130b" />
+  <link rel="stylesheet" href="./css/theme.css?v=20261201a" />
+  <link rel="stylesheet" href="./css/components.css?v=20261201a" />
 </head>
 <body>
 
@@ -316,50 +316,96 @@
 
         <div class="hub-scroll" id="hub-scroll">
           <div class="hub-inner">
-            <h1 class="hub-page-title">Home</h1>
+            <header class="hub-head">
+              <h1 class="hub-page-title">Home</h1>
+              <p class="hub-head-meta" id="hub-meta"></p>
+            </header>
 
-            <div class="hub-grid">
-              <button class="tile tile--music" type="button" data-route="reapify">
-                <span class="tile-icon">
-                  <svg class="icon"><use href="#i-music" /></svg>
+            <div class="hub-cards">
+              <button class="hcard hcard--reapify" type="button" data-route="reapify">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-music" /></svg></span>
+                  <span class="hcard-kicker">Music</span>
                 </span>
-                <span class="tile-title">Reapify</span>
-                <span class="tile-desc">Music, playlists and synced lyrics</span>
-                <span class="tile-action">
+                <span class="hcard-title">Reapify</span>
+                <span class="hcard-desc">Your library, playlists and synced lyrics.</span>
+                <span class="hcard-art" id="hub-reapify-art" aria-hidden="true"></span>
+                <span class="hcard-cta">
+                  Open Reapify
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
+                </span>
+              </button>
+
+              <button class="hcard hcard--stream" type="button" data-route="stream">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-film" /></svg></span>
+                  <span class="hcard-kicker">Video</span>
+                </span>
+                <span class="hcard-title">ReaperStream</span>
+                <span class="hcard-desc">Videos, streams and series.</span>
+                <span class="hcard-art hcard-art--wide" id="hub-stream-art" aria-hidden="true"></span>
+                <span class="hcard-cta">
                   Open
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
 
-              <button class="tile tile--stream" type="button" data-route="stream">
-                <span class="tile-icon">
-                  <svg class="icon"><use href="#i-film" /></svg>
+              <button class="hcard hcard--arcade" type="button" data-action="open-arcade">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-gamepad" /></svg></span>
+                  <span class="hcard-kicker">Games</span>
                 </span>
-                <span class="tile-title">ReaperStream</span>
-                <span class="tile-desc">Videos, streams and series</span>
-                <span class="tile-action">
-                  Open
-                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
-                </span>
-              </button>
-
-              <button class="tile tile--arcade" type="button" data-action="open-arcade">
-                <span class="tile-icon">
-                  <svg class="icon"><use href="#i-gamepad" /></svg>
-                </span>
-                <span class="tile-title">Arcade</span>
-                <span class="tile-desc">Browser games</span>
-                <span class="tile-action">
+                <span class="hcard-title">Arcade</span>
+                <span class="hcard-desc">PokeSurvivor and more.</span>
+                <span class="hcard-cta">
                   Play
                   <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
                 </span>
               </button>
-            </div>
 
-            <section class="hub-section">
-              <h2 class="hub-section-title">Games</h2>
-              <div class="hub-games" id="hub-arcade-grid"></div>
-            </section>
+              <button class="hcard hcard--sources" type="button" data-action="open-sources">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-plus" /></svg></span>
+                  <span class="hcard-kicker">Library</span>
+                </span>
+                <span class="hcard-title">Add more sources</span>
+                <span class="hcard-desc">Merge another public Drive folder into Reapify.</span>
+                <span class="hcard-cta">
+                  Manage sources
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
+                </span>
+              </button>
+
+              <div class="hcard hcard--library">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-library" /></svg></span>
+                  <span class="hcard-kicker">Library</span>
+                </span>
+                <span class="hcard-title">Your library</span>
+                <span class="hcard-stats">
+                  <span><strong id="hub-tracks">—</strong> tracks</span>
+                  <span><strong id="hub-albums">—</strong> albums</span>
+                  <span><strong id="hub-videos">—</strong> videos</span>
+                </span>
+                <a class="hcard-cta" href="#/reapify/library">
+                  Browse
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
+                </a>
+              </div>
+
+              <div class="hcard hcard--recent">
+                <span class="hcard-top">
+                  <span class="hcard-icon"><svg class="icon"><use href="#i-clock" /></svg></span>
+                  <span class="hcard-kicker">Recently added</span>
+                </span>
+                <span class="hcard-title">Fresh in your library</span>
+                <span class="hcard-art hcard-art--grid" id="hub-recent-art" aria-hidden="true"></span>
+                <a class="hcard-cta" href="#/reapify/smart/recent">
+                  See all
+                  <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
+                </a>
+              </div>
+            </div>
 
             <footer class="hub-footer">
               <span class="hub-footer-sig">Built by <strong>Kryreaper</strong></span>
@@ -389,7 +435,6 @@
               </svg>
               <span class="sp-logo-text">
                 <span class="sp-logo-name">Reapify</span>
-                <span class="sp-logo-sub">Kokiri edition</span>
               </span>
             </a>
             <nav class="sp-nav">
@@ -411,9 +456,6 @@
                 <button class="hub-icon-btn" type="button" data-rp="new-playlist" title="Create playlist" aria-label="Create playlist" style="width:30px;height:30px">
                   <svg class="icon icon--sm"><use href="#i-plus" /></svg>
                 </button>
-                <button class="hub-icon-btn" type="button" data-rp="sources" title="Manage sources" aria-label="Manage sources" style="width:30px;height:30px">
-                  <svg class="icon icon--sm"><use href="#i-folder" /></svg>
-                </button>
               </div>
             </div>
             <div class="sp-lib-filters" id="rp-filters">
@@ -423,6 +465,16 @@
               <button class="sp-chip" type="button" data-filter="artists">Artists</button>
             </div>
             <div class="sp-lib-list" id="rp-lib-list"></div>
+          </div>
+
+          <div class="sp-side-foot">
+            <button class="sp-sources-btn" type="button" data-rp="sources" aria-label="Manage sources">
+              <span class="sp-sources-plus"><svg class="icon icon--sm"><use href="#i-plus" /></svg></span>
+              <span class="sp-sources-text">
+                <span class="sp-sources-name">Add sources</span>
+                <span class="sp-sources-count" id="rp-source-count">1 folder</span>
+              </span>
+            </button>
           </div>
         </aside>
 
@@ -546,11 +598,11 @@
         <div class="sp-drawer-body" id="queue-body" style="padding:8px"></div>
       </aside>
 
-      <aside class="sp-drawer" id="rp-sources" aria-label="Manage sources" aria-hidden="true">
+      <aside class="sp-drawer" id="rp-sources" aria-label="Sources" aria-hidden="true">
         <div class="sp-drawer-head">
           <div>
-            <div class="sp-drawer-title">Manage sources</div>
-            <div class="sp-drawer-sub">Merge extra public Drive folders</div>
+            <div class="sp-drawer-title">Sources</div>
+            <div class="sp-drawer-sub">Folders merged into Reapify</div>
           </div>
           <button class="sp-drawer-close" type="button" data-drawer="sources" aria-label="Close sources">
             <svg class="icon"><use href="#i-x" /></svg>
@@ -558,19 +610,26 @@
         </div>
         <div class="sp-drawer-body">
           <div class="src-list" id="src-list"></div>
-          <div class="field">
+
+          <div class="src-add">
             <label class="field-label" for="src-input">Add a Drive folder</label>
-            <input class="input" id="src-input" type="text" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" spellcheck="false" />
+            <div class="src-add-row">
+              <input class="input" id="src-input" type="text" placeholder="Folder link or ID" autocomplete="off" spellcheck="false" />
+              <button class="btn btn--filled btn--sm" type="button" id="src-add">Add</button>
+            </div>
             <span class="field-hint">Public folder link or folder ID.</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn--filled btn--sm" type="button" id="src-add">Add source</button>
-            <button class="btn btn--outlined btn--sm" type="button" id="src-resync">Re-sync all</button>
+
+          <div class="src-actions">
+            <button class="btn btn--tonal btn--sm" type="button" id="src-resync">
+              <svg class="icon icon--sm"><use href="#i-refresh" /></svg> Re-sync all
+            </button>
           </div>
-          <div class="field" style="margin-top:24px">
+
+          <div class="src-cache">
             <span class="field-label">Cache</span>
             <span class="field-hint" id="src-cache-info">Index cached locally for instant loads.</span>
-            <button class="btn btn--danger btn--sm" type="button" id="src-clear" style="margin-top:8px;align-self:flex-start">Clear cached index</button>
+            <button class="btn btn--danger btn--sm" type="button" id="src-clear">Clear cached index</button>
           </div>
         </div>
       </aside>
@@ -724,6 +783,6 @@
     </div>
   </noscript>
 
-  <script type="module" src="./js/app.js?v=20261130b"></script>
+  <script type="module" src="./js/app.js?v=20261201a"></script>
 </body>
 </html>

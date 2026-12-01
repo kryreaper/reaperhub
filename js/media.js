@@ -13,7 +13,7 @@
  * theatre mode with an episode sidebar.
  */
 
-import { drive, formatBytes, formatDuration } from './drive.js?v=20261130b';
+import { drive, formatBytes, formatDuration } from './drive.js?v=20261201a';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -622,6 +622,17 @@ export const media = {
   onLibraryUpdated() {
     if (!state.mounted) return;
     applyMediaRoute(currentSegments());
+  },
+
+  /** Recent (or first) videos, for the hub card artwork. */
+  recentVideos(limit = 2) {
+    const list = continueList();
+    const pool = list.length ? list : drive.videos;
+    return pool.slice(0, limit).map((video) => ({
+      id: video.id,
+      name: video.name,
+      thumb: drive.thumbUrl(video.id, 320),
+    }));
   },
 
   /**

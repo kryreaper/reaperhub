@@ -16,10 +16,10 @@ import {
   rememberSession,
   clearSession,
   CryptoErrorCode,
-} from './crypto.js?v=20261130b';
-import { drive, DRIVE_API_KEY } from './drive.js?v=20261130b';
-import { reapify } from './reapify.js?v=20261130b';
-import { media } from './media.js?v=20261130b';
+} from './crypto.js?v=20261201a';
+import { drive, DRIVE_API_KEY } from './drive.js?v=20261201a';
+import { reapify } from './reapify.js?v=20261201a';
+import { media } from './media.js?v=20261201a';
 
 /* ===========================================================================
  * Constants
@@ -364,29 +364,48 @@ function arcadeCard(game, { compact = false } = {}) {
   </div>`;
 }
 
-function gameRow(game) {
-  return `<div class="game-row">
-    <span class="game-row-icon">
-      <svg class="icon"><use href="#${esc(game.icon || 'i-gamepad')}" /></svg>
-    </span>
-    <span class="game-row-text">
-      <span class="game-row-name">${esc(game.name)}</span>
-      <span class="game-row-desc">${esc(game.description)}</span>
-    </span>
-    <span class="game-row-actions">
-      <button class="btn btn--filled btn--sm" type="button" data-arcade-play="${esc(game.id)}">
-        <svg class="icon icon--sm icon--fill"><use href="#i-play" /></svg> Play
-      </button>
-      <a class="btn btn--outlined btn--sm" href="${esc(game.url)}" target="_blank" rel="noopener noreferrer">
-        <svg class="icon icon--sm"><use href="#i-external" /></svg> New tab
-      </a>
-    </span>
-  </div>`;
+function hubCoverList(limit) {
+  const albums = reapify.recentAlbums(limit);
+  return albums
+    .map((album) => `<img src="${esc(album.art)}" alt="" loading="lazy" />`)
+    .join('');
 }
 
-function renderArcade() {
-  const list = $('#hub-arcade-grid');
-  if (list) list.innerHTML = ARCADE_GAMES.map(gameRow).join('');
+function renderHub() {
+  const meta = document.getElementById('hub-meta');
+  if (!meta) return;
+
+  const stats = drive.library ? drive.stats : null;
+  meta.textContent = stats
+    ? `${stats.tracks} tracks · ${stats.albums} albums · ${stats.videos} videos`
+    : '';
+
+  if (stats) {
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    set('hub-tracks', stats.tracks);
+    set('hub-albums', stats.albums);
+    set('hub-videos', stats.videos);
+  }
+
+  const reapifyArt = document.getElementById('hub-reapify-art');
+  if (reapifyArt) reapifyArt.innerHTML = hubCoverList(3);
+
+  const recentArt = document.getElementById('hub-recent-art');
+  if (recentArt) recentArt.innerHTML = hubCoverList(4);
+
+  const streamArt = document.getElementById('hub-stream-art');
+  if (streamArt) {
+    streamArt.innerHTML = media
+      .recentVideos(3)
+      .map(
+        (video) =>
+          `<img src="${esc(video.thumb)}" alt="" loading="lazy" onerror="this.remove()" />`
+      )
+      .join('');
+  }
 }
 
 function openArcadePicker() {
@@ -464,6 +483,7 @@ async function syncLibrary(options = {}) {
 
     reapify.onLibraryUpdated();
     media.onLibraryUpdated();
+    renderHub();
 
     return result;
   } catch (err) {
@@ -516,6 +536,7 @@ function applyRoute() {
 
   if (route === 'reapify') reapify.applyRoute(rest);
   if (route === 'stream') media.applyRoute(rest);
+  if (route === 'hub') renderHub();
 
   document.title =
     route === 'reapify' ? 'Reapify — ReaperHub' : route === 'stream' ? 'ReaperStream — ReaperHub' : 'ReaperHub';
@@ -656,7 +677,7 @@ async function unlock(folderId) {
     state.booted = true;
     mountModules();
     bindGlobal();
-    renderArcade();
+    renderHub();
   }
 
   applyRoute();
@@ -712,6 +733,7 @@ function bindGlobal() {
 
     if (action === 'about') openAbout();
     else if (action === 'open-arcade') openArcadePicker();
+    else if (action === 'open-sources') window.location.hash = '#/reapify/sources';
   });
 
   const scrim = $('.modal-scrim');

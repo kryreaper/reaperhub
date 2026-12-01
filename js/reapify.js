@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261130b';
+import { drive, formatBytes } from './drive.js?v=20261201a';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -1039,6 +1039,17 @@ function emptyLibrary() {
   </div>`;
 }
 
+function shortcutCard(kind, title, sub, icon, id = '') {
+  const dataId = id ? ` data-id="${esc(id)}"` : '';
+  return `<button class="rp-shortcut" type="button" data-act="shortcut" data-kind="${esc(kind)}"${dataId}>
+    <span class="rp-shortcut-art"><svg class="icon"><use href="#${icon}" /></svg></span>
+    <span class="rp-shortcut-copy">
+      <span class="rp-shortcut-name truncate">${esc(title)}</span>
+      <span class="rp-shortcut-sub truncate">${esc(sub)}</span>
+    </span>
+  </button>`;
+}
+
 function renderHome() {
   if (!drive.albums.length && !drive.tracks.length) {
     els.scroll.innerHTML = emptyLibrary();
@@ -1046,70 +1057,64 @@ function renderHome() {
   }
 
   const albums = sortedAlbums();
-  const quick = albums.slice(0, 6);
-  const artists = topArtists(7);
-  const extended = extendedTracks().slice(0, 6);
-  const recent = recentTracks(60);
+  const artists = topArtists(8);
   const stat = drive.stats;
+  const firstPlaylist = state.playlists[0] || null;
 
   let html = `<div class="rp-greeting">${esc(greeting())}</div>
-    <p class="rp-greeting-sub">${stat.tracks} tracks · ${stat.albums} albums · ${stat.artists} artists${
-    drive.fetchedAt ? ` · indexed ${esc(relativeTime(drive.fetchedAt))}` : ''
-  }</p>`;
+    <p class="rp-greeting-sub">${plural(stat.tracks, 'track')} · ${plural(stat.albums, 'album')} · ${plural(
+    stat.artists,
+    'artist'
+  )}</p>`;
 
-  if (quick.length) {
-    html += `<div class="rp-quick-grid">${quick.map(quickCard).join('')}</div>`;
-  }
+  html += `<div class="rp-shortcuts">
+    ${shortcutCard('liked', 'Liked Songs', plural(state.liked.size, 'song'), 'i-heart')}
+    ${shortcutCard('recent', 'Recently Added', 'Newest uploads', 'i-clock')}
+    ${shortcutCard('extended', 'Extended Sessions', plural(extendedTracks().length, 'track'), 'i-disc')}
+    ${
+      firstPlaylist
+        ? shortcutCard(
+            'playlist',
+            firstPlaylist.name,
+            plural(firstPlaylist.trackIds.length, 'song'),
+            'i-list',
+            firstPlaylist.id
+          )
+        : `<button class="rp-shortcut rp-shortcut--new" type="button" data-act="new-playlist">
+             <span class="rp-shortcut-art"><svg class="icon"><use href="#i-plus" /></svg></span>
+             <span class="rp-shortcut-copy">
+               <span class="rp-shortcut-name">New playlist</span>
+               <span class="rp-shortcut-sub">Collect tracks</span>
+             </span>
+           </button>`
+    }
+  </div>`;
 
-  // "Jump back in" — most recently added tracks, as a compact list.
-  if (recent.length) {
-    const ids = recent.map((t) => t.id);
-    const key = registerContext(ids);
-    const top = recent.slice(0, 5);
-    html += section(
-      'Recently added',
-      `<div class="rp-tracks">${top
-        .map((track, index) => trackRow(track, index, key))
-        .join('')}</div>`,
-      `<button class="rp-section-link" type="button" data-act="open-smart" data-id="recent">See all</button>`
-    );
-  }
+  html += `<button class="rp-banner" type="button" data-act="open-sources">
+    <span class="rp-banner-icon"><svg class="icon"><use href="#i-plus" /></svg></span>
+    <span class="rp-banner-copy">
+      <strong>Add more sources</strong>
+      <span>Merge another public Drive folder into your library</span>
+    </span>
+    <span class="rp-banner-cta">
+      Manage sources
+      <svg class="icon icon--sm"><use href="#i-arrow-right" /></svg>
+    </span>
+  </button>`;
 
   if (albums.length) {
     html += section(
-      'Made for your shelves',
-      `<div class="rp-shelf">${albums.slice(0, 12).map((album) => albumCard(album)).join('')}</div>`,
-      `<button class="rp-section-link" type="button" data-act="open-library">Browse all</button>`
+      'Recently added',
+      `<div class="rp-shelf">${albums
+        .slice(0, 12)
+        .map((album) => albumCard(album))
+        .join('')}</div>`,
+      `<a class="rp-section-link" href="#/reapify/smart/recent">See all</a>`
     );
   }
 
   if (artists.length) {
-    html += section(
-      'Artist mixes',
-      `<div class="rp-shelf">${artists.map(artistCard).join('')}</div>`
-    );
-  }
-
-  if (extended.length) {
-    const ids = extended.map((t) => t.id);
-    const key = registerContext(ids);
-    html += section(
-      'Extended sessions',
-      `<div class="rp-tracks">${extended
-        .map((track, index) => trackRow(track, index, key))
-        .join('')}</div>`,
-      `<button class="rp-section-link" type="button" data-act="open-smart" data-id="extended">See all</button>`
-    );
-  } else {
-    html += section(
-      'Extended sessions',
-      `<div class="rp-empty">
-        <svg class="icon"><use href="#i-disc" /></svg>
-        <div class="rp-empty-title">Long players live here</div>
-        <div class="rp-empty-text">Tracks over five minutes are collected automatically once their length is known. Press play on a few, or run a duration scan.</div>
-        <button class="btn btn--outlined btn--sm" type="button" data-act="scan-durations">Scan durations</button>
-      </div>`
-    );
+    html += section('Artist mixes', `<div class="rp-shelf">${artists.map(artistCard).join('')}</div>`);
   }
 
   els.scroll.innerHTML = html;
@@ -1603,6 +1608,11 @@ function applyReapifyRoute(parts) {
   else if (kind === 'library') view = { type: 'library' };
   else if (kind === 'smart' && (id === 'recent' || id === 'extended')) {
     view = { type: 'smart', id };
+  } else if (kind === 'sources') {
+    applyView({ type: 'home' });
+    renderSources();
+    if (!els.sourcesDrawer.classList.contains('is-open')) toggleDrawer('sources');
+    return;
   }
 
   applyView(view);
@@ -2053,6 +2063,12 @@ function renderSources() {
 
   els.srcList.innerHTML = rows.join('');
 
+  const countEl = document.getElementById('rp-source-count');
+  if (countEl) {
+    const total = state.sources.length + 1;
+    countEl.textContent = `${total} folder${total === 1 ? '' : 's'}`;
+  }
+
   const info = drive.cacheMeta();
   els.srcCacheInfo.textContent = info.cached
     ? `Index cached · ${info.tracks} tracks, ${info.videos} videos · ${(info.bytes / 1024).toFixed(0)} KB · fetched ${relativeTime(info.fetchedAt)}`
@@ -2223,6 +2239,22 @@ function handleScrollClick(event) {
         return;
       case 'open-smart':
         setView({ type: 'smart', id });
+        return;
+      case 'shortcut': {
+        const kind = actionEl.dataset.kind;
+        if (kind === 'liked') setView({ type: 'liked' });
+        else if (kind === 'recent' || kind === 'extended') setView({ type: 'smart', id: kind });
+        else if (kind === 'playlist' && actionEl.dataset.id) {
+          setView({ type: 'playlist', id: actionEl.dataset.id });
+        }
+        return;
+      }
+      case 'new-playlist':
+        createPlaylist();
+        return;
+      case 'open-sources':
+        renderSources();
+        toggleDrawer('sources');
         return;
       case 'lib-view':
         state.filter = id;
@@ -2684,6 +2716,28 @@ export const reapify = {
   /** Persisted extra Drive sources, used by app.js for the initial crawl. */
   getSources() {
     return state.sources.slice();
+  },
+
+  /** Recently added albums, for the hub cards. */
+  recentAlbums(limit = 4) {
+    return sortedAlbums()
+      .slice(0, limit)
+      .map((album) => ({
+        id: album.id,
+        name: album.name,
+        artist: album.artistName,
+        art: albumCover(album).src,
+      }));
+  },
+
+  /** Number of liked tracks (hub could use it later). */
+  likedCount() {
+    return state.liked.size;
+  },
+
+  /** Primary folder plus extra sources. */
+  sourceCount() {
+    return state.sources.length + 1;
   },
 
   /** Library counters, used by callers that need them. */
