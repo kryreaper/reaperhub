@@ -261,6 +261,22 @@ Pages serves the site in under a minute. `.nojekyll` is already there.
 > Deployed at <https://kryreaper.github.io/reaperhub/>. Renaming the repo to `kryreaper.github.io`
 > would move it to the domain root with no code changes.
 
+### Blocked network? Mirror it
+
+If `github.io` is filtered, serve the same files from an allowed host. The app
+is mirror-ready: paths are relative, and on any non-Pages host the Arcade loads
+the game from the same origin (`./pokesurvivor/`).
+
+* **[deploy/README.md](deploy/README.md)** — S3 + CloudFront (recommended), CloudFront in
+  front of Pages, static hosts, and the offline single-file game.
+* `deploy/upload-aws.ps1` — upload + cache headers + invalidation.
+* `node scripts/check-mirror-paths.mjs` — fails the build if a root-absolute URL
+  or a `kryreaper.github.io` link creeps back in.
+
+The game also ships as a **116 MB single-file HTML** that runs offline from
+`file://` (double-click, no server). The Arcade panel links to it under
+“Download offline copy”.
+
 ---
 
 ## 8. Security notes

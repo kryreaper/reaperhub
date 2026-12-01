@@ -16,10 +16,10 @@ import {
   rememberSession,
   clearSession,
   CryptoErrorCode,
-} from './crypto.js?v=20261201b';
-import { drive, DRIVE_API_KEY } from './drive.js?v=20261201b';
-import { reapify } from './reapify.js?v=20261201b';
-import { media } from './media.js?v=20261201b';
+} from './crypto.js?v=20261201c';
+import { drive, DRIVE_API_KEY } from './drive.js?v=20261201c';
+import { reapify } from './reapify.js?v=20261201c';
+import { media } from './media.js?v=20261201c';
 
 /* ===========================================================================
  * Constants
@@ -27,6 +27,36 @@ import { media } from './media.js?v=20261201b';
 
 const ROUTES = ['hub', 'reapify', 'stream'];
 const APP_VERSION = '1.0.0';
+
+/**
+ * Where the embedded games live.
+ *  - GitHub Pages serves them from a sibling project site.
+ *  - A mirror (CloudFront / static host) must serve a same-origin copy under
+ *    ./pokesurvivor/ so no request ever leaves the unblocked host.
+ * Override with window.REAPERHUB_GAME_BASE before app.js loads.
+ */
+const ARCADE_SOURCES = {
+  pages: 'https://kryreaper.github.io/pokesurvivor-standalone/',
+  mirror: './pokesurvivor/',
+};
+
+/** Single-file build that runs offline from file:// (double-click it). */
+const OFFLINE_GAME = {
+  url: 'https://github.com/kryreaper/pokesurvivor-standalone/releases/download/v6.2-offline.1/PokeSurvivor-Standalone.html',
+  size: '116 MB',
+};
+
+function resolveGameBase() {
+  if (typeof window !== 'undefined' && window.REAPERHUB_GAME_BASE) {
+    return window.REAPERHUB_GAME_BASE;
+  }
+  if (location.protocol === 'file:') return ARCADE_SOURCES.mirror;
+  const host = location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.github.io')) {
+    return ARCADE_SOURCES.pages;
+  }
+  return ARCADE_SOURCES.mirror;
+}
 
 /**
  * Arcade catalogue. Append an object here to add a game — nothing else.
@@ -42,7 +72,7 @@ const ARCADE_GAMES = [
     id: 'pokesurvivor',
     name: 'PokeSurvivor',
     description: 'Auto-battler survivor run through a pocket-monster gauntlet.',
-    url: 'https://kryreaper.github.io/pokesurvivor-standalone/',
+    url: resolveGameBase(),
     tag: 'Survivor',
     icon: 'i-gamepad',
   },
@@ -304,7 +334,7 @@ function openAbout() {
         <div class="set-group-title">Links</div>
         <div class="about-links">
           <a href="https://github.com/kryreaper" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://kryreaper.github.io/reaperhub/" target="_blank" rel="noopener noreferrer">ReaperHub</a>
+          <a href="${esc(new URL('.', location.href).href)}" target="_blank" rel="noopener noreferrer">This site</a>
           <a href="https://drive.google.com/drive/folders/${esc(state.rootFolderId || '')}" target="_blank" rel="noopener noreferrer">Drive folder</a>
         </div>
       </div>
@@ -413,7 +443,16 @@ function openArcadePicker() {
     title: 'Arcade',
     subtitle: 'Hosted games · embedded or new tab',
     size: 'lg',
-    body: `<div class="arcade-grid">${ARCADE_GAMES.map((game) => arcadeCard(game)).join('')}</div>`,
+    body: `<div class="arcade-grid">${ARCADE_GAMES.map((game) => arcadeCard(game)).join('')}</div>
+      <div class="arcade-offline">
+        <div class="arcade-offline-copy">
+          <strong>No internet at work?</strong>
+          <span>Download the single-file build (${esc(OFFLINE_GAME.size)}) once, then double-click it. It runs entirely from your PC — no server, no CDN.</span>
+        </div>
+        <a class="btn btn--outlined btn--sm" href="${esc(OFFLINE_GAME.url)}" target="_blank" rel="noopener noreferrer" download>
+          <svg class="icon icon--sm"><use href="#i-download" /></svg> Download offline copy
+        </a>
+      </div>`,
     footer: `<button class="btn btn--text" type="button" data-close="1">Close</button>`,
     onMount(root, close) {
       root.addEventListener('click', (event) => {
