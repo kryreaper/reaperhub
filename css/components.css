@@ -5407,3 +5407,9 @@ input[type="search"]::-webkit-search-decoration {
   line-height: 1.45;
   color: var(--on-surface-variant);
 }
+
+/* Flat views (all songs, Drive playlists) hide the album column. */
+.rp-tracks--no-album .rp-tracks-head,
+.rp-tracks--no-album :where(.rp-track) {
+  grid-template-columns: 32px minmax(0, 1fr) 70px 60px;
+}

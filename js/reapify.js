@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201c';
+import { drive, formatBytes } from './drive.js?v=20261201d';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -892,7 +892,7 @@ function eqHtml(paused) {
   return `<span class="eq${paused ? ' is-paused' : ''}"><span></span><span></span><span></span><span></span></span>`;
 }
 
-function trackRow(track, index, contextKey, playlistId = '') {
+function trackRow(track, index, contextKey, playlistId = '', showAlbum = true) {
   const active = player.trackId === track.id;
   const liked = state.liked.has(track.id);
   const duration = knownDuration(track.id);
@@ -917,7 +917,7 @@ function trackRow(track, index, contextKey, playlistId = '') {
         <span class="rp-track-artist truncate">${esc(track.artistName)}</span>
       </div>
     </div>
-    <div class="rp-track-album col-album truncate">${esc(albumLabel)}</div>
+    ${showAlbum ? `<div class="rp-track-album col-album truncate">${esc(albumLabel)}</div>` : ''}
     <div class="rp-track-duration" data-dur-id="${esc(track.id)}">${duration ? fmtTimeFromSeconds(duration) : '–'}</div>
     <div class="rp-track-actions col-actions">
       <button type="button" data-act="like" data-id="${esc(track.id)}" class="${liked ? 'is-liked' : ''}"
@@ -949,12 +949,12 @@ function trackList(tracks, { showAlbum = true, contextIds, playlistId = '' } = {
   const head = `<div class="rp-tracks-head">
       <span class="num">#</span>
       <span>Title</span>
-      <span class="col-album">Album</span>
+      ${showAlbum ? '<span class="col-album">Album</span>' : ''}
       <span class="num">Time</span>
       <span class="col-actions"></span>
     </div>`;
-  return `<div class="rp-tracks">${head}${tracks
-    .map((track, index) => trackRow(track, index, key, playlistId))
+  return `<div class="rp-tracks${showAlbum ? '' : ' rp-tracks--no-album'}">${head}${tracks
+    .map((track, index) => trackRow(track, index, key, playlistId, showAlbum))
     .join('')}</div>`;
 }
 
@@ -1015,6 +1015,37 @@ function quickCard(album) {
       <svg viewBox="0 0 24 24"><path d="M8 5.2 19 12 8 18.8V5.2Z"/></svg>
     </span>
   </button>`;
+}
+
+/** Cover for a playlist that comes from Drive (photo) or a generated fallback. */
+function drivePlaylistCover(playlist) {
+  if (playlist.coverImageId) {
+    return { src: drive.thumbUrl(playlist.coverImageId, 640), seed: playlist.name, local: false };
+  }
+  return { src: generativeCover(playlist.name), seed: playlist.name, local: true, generated: true };
+}
+
+function drivePlaylistCard(playlist) {
+  const cover = drivePlaylistCover(playlist);
+  return `<button class="rp-card" type="button" data-act="open-dp" data-id="${esc(playlist.id)}">
+    <span class="rp-card-art">
+      ${imgTag(cover, { alt: playlist.name })}
+      <span class="rp-card-play" data-act="play-dp" data-id="${esc(playlist.id)}" role="button" tabindex="0" aria-label="Play ${esc(playlist.name)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2 19 12 8 18.8V5.2Z"/></svg>
+      </span>
+    </span>
+    <span class="rp-card-title truncate">${esc(playlist.name)}</span>
+    <span class="rp-card-sub">${plural(playlist.trackIds.length, 'song')}</span>
+  </button>`;
+}
+
+/** Every track in the library, A→Z by title. One flat list, no albums. */
+function allTracks() {
+  return drive.tracks.slice().sort((a, b) => {
+    const byName = a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    if (byName !== 0) return byName;
+    return String(a.artistName || '').localeCompare(String(b.artistName || ''));
+  });
 }
 
 function heroHeader({ kind, title, meta, cover, round = false, id = 'rp-hero' }) {
@@ -1083,6 +1114,12 @@ function render() {
     case 'daily':
       renderDaily(state.view.id);
       break;
+    case 'songs':
+      renderAllSongs();
+      break;
+    case 'drive-playlist':
+      renderDrivePlaylist(state.view.id);
+      break;
     case 'library':
       renderLibrary();
       break;
@@ -1149,12 +1186,26 @@ function renderHome() {
         <svg class="icon icon--sm"><use href="#i-shuffle" /></svg>
         Shuffle all
       </button>
+      <button class="btn btn--outlined btn--sm" type="button" data-act="open-songs">
+        <svg class="icon icon--sm"><use href="#i-music" /></svg>
+        All songs
+      </button>
       <button class="btn btn--outlined btn--sm" type="button" data-act="new-playlist">
         <svg class="icon icon--sm"><use href="#i-plus" /></svg>
         New playlist
       </button>
     </div>
   </div>`;
+
+  const drivePlaylists = drive.playlists || [];
+  if (drivePlaylists.length) {
+    html += section(
+      'Your playlists',
+      `<div class="rp-shelf">${drivePlaylists
+        .map((playlist) => drivePlaylistCard(playlist))
+        .join('')}</div>`
+    );
+  }
 
   html += `<div class="rp-shortcuts">
     ${shortcutCard('liked', 'Liked Songs', plural(state.liked.size, 'song'), 'i-heart')}
@@ -1215,6 +1266,74 @@ function renderHome() {
   }
 
   els.scroll.innerHTML = html;
+}
+
+function renderAllSongs() {
+  const tracks = allTracks();
+  if (!tracks.length) {
+    els.scroll.innerHTML = emptyLibrary();
+    return;
+  }
+
+  els.scroll.innerHTML = `<div class="rp-home-head">
+    <div class="rp-home-copy">
+      <div class="rp-greeting">All songs</div>
+      <p class="rp-greeting-sub">${plural(tracks.length, 'song')} · A to Z, no albums or artists</p>
+    </div>
+    <div class="rp-home-actions">
+      <button class="btn btn--filled btn--sm" type="button" data-act="play-songs">
+        <svg class="icon icon--sm icon--fill"><use href="#i-play" /></svg>
+        Play all
+      </button>
+      <button class="btn btn--outlined btn--sm" type="button" data-act="shuffle-songs">
+        <svg class="icon icon--sm"><use href="#i-shuffle" /></svg>
+        Shuffle
+      </button>
+    </div>
+  </div>
+  <div class="rp-actions">
+    <button class="rp-play-fab" type="button" data-act="play-songs" aria-label="Play all songs">
+      <svg viewBox="0 0 24 24"><path d="M8 5.2 19 12 8 18.8V5.2Z"/></svg>
+    </button>
+    <button class="rp-icon-btn" type="button" data-act="shuffle-songs" title="Shuffle all songs" aria-label="Shuffle all songs">
+      <svg class="icon"><use href="#i-shuffle" /></svg>
+    </button>
+  </div>
+  ${trackList(tracks, { contextIds: tracks.map((track) => track.id), showAlbum: false })}`;
+}
+
+function renderDrivePlaylist(playlistId) {
+  const playlist = (drive.playlists || []).find((entry) => entry.id === playlistId);
+  if (!playlist) {
+    els.scroll.innerHTML = `<div class="rp-empty">
+      <div class="rp-empty-title">Playlist not found</div>
+      <div class="rp-empty-text">It may have been removed from Drive.</div>
+    </div>`;
+    return;
+  }
+
+  const tracks = playlist.trackIds.map((id) => drive.getTrack(id)).filter(Boolean);
+  const cover = drivePlaylistCover(playlist);
+  const meta = `<span>Drive playlist</span><span class="sep"></span>
+    <span>${plural(tracks.length, 'song')}</span>`;
+
+  els.scroll.innerHTML =
+    heroHeader({ kind: 'Playlist', title: playlist.name, meta, cover }) +
+    `<div class="rp-actions">
+      <button class="rp-play-fab" type="button" data-act="play-dp" data-id="${esc(playlist.id)}" aria-label="Play ${esc(playlist.name)}">
+        <svg viewBox="0 0 24 24"><path d="M8 5.2 19 12 8 18.8V5.2Z"/></svg>
+      </button>
+      <button class="rp-icon-btn" type="button" data-act="shuffle-dp" data-id="${esc(playlist.id)}" title="Shuffle" aria-label="Shuffle">
+        <svg class="icon"><use href="#i-shuffle" /></svg>
+      </button>
+    </div>
+    ${trackList(tracks, { contextIds: tracks.map((track) => track.id), showAlbum: false })}`;
+
+  applyHeroTheme($('#rp-hero', els.scroll), {
+    id: `dp-${playlist.id}`,
+    name: playlist.name,
+    artistName: 'Playlist',
+  });
 }
 
 function renderSearch() {
@@ -1516,7 +1635,8 @@ function renderSmart(kind) {
 function renderLibrary() {
   const albums = sortedAlbums();
   const artists = drive.artists.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const view = state.filter === 'artists' ? 'artists' : 'albums';
+  const view =
+    state.filter === 'artists' ? 'artists' : state.filter === 'albums' ? 'albums' : 'songs';
 
   els.scroll.innerHTML = `<div class="rp-home-head">
     <div class="rp-home-copy">
@@ -1535,13 +1655,19 @@ function renderLibrary() {
     </div>
   </div>
     <div class="nf-chips" style="margin: 16px 0 8px">
+      <button class="sp-chip${view === 'songs' ? ' is-active' : ''}" type="button" data-act="lib-view" data-id="songs">Songs</button>
       <button class="sp-chip${view === 'albums' ? ' is-active' : ''}" type="button" data-act="lib-view" data-id="albums">Albums</button>
       <button class="sp-chip${view === 'artists' ? ' is-active' : ''}" type="button" data-act="lib-view" data-id="artists">Artists</button>
     </div>
     ${
       view === 'artists'
         ? `<div class="rp-shelf" style="margin-top:16px">${artists.map(artistCard).join('')}</div>`
-        : `<div class="rp-shelf" style="margin-top:16px">${albums.map((album) => albumCard(album)).join('')}</div>`
+        : view === 'albums'
+          ? `<div class="rp-shelf" style="margin-top:16px">${albums.map((album) => albumCard(album)).join('')}</div>`
+          : trackList(allTracks(), {
+              contextIds: allTracks().map((track) => track.id),
+              showAlbum: false,
+            })
     }`;
 
   $$('.sp-chip', els.scroll).forEach((chip) => {
@@ -1556,6 +1682,13 @@ function renderLibrary() {
 function sidebarEntries() {
   const entries = [];
   entries.push({
+    kind: 'songs',
+    id: 'all',
+    name: 'All songs',
+    sub: `${drive.tracks.length} songs · A to Z`,
+    icon: 'i-music',
+  });
+  entries.push({
     kind: 'liked',
     id: 'smart:liked',
     name: 'Liked Songs',
@@ -1563,6 +1696,16 @@ function sidebarEntries() {
     icon: 'i-heart',
     tint: true,
   });
+  for (const playlist of drive.playlists || []) {
+    entries.push({
+      kind: 'drive-playlist',
+      id: playlist.id,
+      name: playlist.name,
+      sub: `Playlist · ${playlist.trackIds.length} songs`,
+      coverImageId: playlist.coverImageId,
+    });
+  }
+
   entries.push({
     kind: 'smart',
     id: 'recent',
@@ -1647,6 +1790,12 @@ function renderSidebar() {
         thumb = '<svg class="icon"><use href="#i-heart" /></svg>';
       } else if (entry.kind === 'playlist') {
         thumb = '<svg class="icon"><use href="#i-list" /></svg>';
+      } else if (entry.kind === 'songs') {
+        thumb = '<svg class="icon"><use href="#i-music" /></svg>';
+      } else if (entry.kind === 'drive-playlist') {
+        thumb = entry.coverImageId
+          ? imgTag({ src: drive.thumbUrl(entry.coverImageId, 96), seed: entry.name }, { alt: '' })
+          : '<svg class="icon"><use href="#i-list" /></svg>';
       } else {
         thumb = `<svg class="icon"><use href="#${entry.icon || 'i-music'}" /></svg>`;
       }
@@ -1677,6 +1826,8 @@ function renderSidebar() {
 function isEntryActive(entry) {
   const view = state.view;
   if (entry.kind === 'liked') return view.type === 'liked';
+  if (entry.kind === 'songs') return view.type === 'songs';
+  if (entry.kind === 'drive-playlist') return view.type === 'drive-playlist' && view.id === entry.id;
   if (entry.kind === 'smart') return view.type === 'smart' && view.id === entry.id;
   if (entry.kind === 'album') return view.type === 'album' && view.id === entry.id;
   if (entry.kind === 'artist') return view.type === 'artist' && view.id === entry.id;
@@ -1722,6 +1873,10 @@ function hashForView(view) {
       return `${base}/smart/${encodeURIComponent(view.id)}`;
     case 'daily':
       return `${base}/daily/${encodeURIComponent(view.id)}`;
+    case 'songs':
+      return `${base}/songs`;
+    case 'drive-playlist':
+      return `${base}/collection/${encodeURIComponent(view.id)}`;
     case 'home':
     default:
       return base;
@@ -1768,6 +1923,10 @@ function applyReapifyRoute(parts) {
     view = { type: 'smart', id };
   } else if (kind === 'daily' && dailyMixes().some((mix) => mix.id === id)) {
     view = { type: 'daily', id };
+  } else if (kind === 'songs') {
+    view = { type: 'songs' };
+  } else if (kind === 'collection' && (drive.playlists || []).some((entry) => entry.id === id)) {
+    view = { type: 'drive-playlist', id };
   } else if (kind === 'sources') {
     applyView({ type: 'home' });
     renderSources();
@@ -1848,6 +2007,36 @@ function playArtist(artistId, shuffle = false) {
     savePrefs();
   }
   playContext(artist.trackIds.slice());
+}
+
+function playAllSongs(shuffle = false) {
+  const ids = allTracks().map((track) => track.id);
+  if (!ids.length) {
+    state.ctx.toast('No songs indexed yet.', 'error');
+    return;
+  }
+  if (shuffle) {
+    player.shuffle = true;
+    els.shuffleBtn.classList.add('is-on');
+    els.shuffleBtn.setAttribute('aria-pressed', 'true');
+    savePrefs();
+  }
+  playContext(ids);
+}
+
+function playDrivePlaylist(playlistId, shuffle = false) {
+  const playlist = (drive.playlists || []).find((entry) => entry.id === playlistId);
+  if (!playlist || !playlist.trackIds.length) {
+    state.ctx.toast('That playlist has no playable songs.', 'info');
+    return;
+  }
+  if (shuffle) {
+    player.shuffle = true;
+    els.shuffleBtn.classList.add('is-on');
+    els.shuffleBtn.setAttribute('aria-pressed', 'true');
+    savePrefs();
+  }
+  playContext(playlist.trackIds.slice());
 }
 
 function playDaily(mixId, shuffle = false) {
@@ -2407,6 +2596,28 @@ function handleScrollClick(event) {
         event.stopPropagation();
         playSmart(id);
         return;
+      case 'open-songs':
+        setView({ type: 'songs' });
+        return;
+      case 'play-songs':
+        event.stopPropagation();
+        playAllSongs(false);
+        return;
+      case 'shuffle-songs':
+        event.stopPropagation();
+        playAllSongs(true);
+        return;
+      case 'open-dp':
+        setView({ type: 'drive-playlist', id });
+        return;
+      case 'play-dp':
+        event.stopPropagation();
+        playDrivePlaylist(id, false);
+        return;
+      case 'shuffle-dp':
+        event.stopPropagation();
+        playDrivePlaylist(id, true);
+        return;
       case 'shuffle-album':
         event.stopPropagation();
         playAlbum(id, true);
@@ -2544,6 +2755,8 @@ function handleLibClick(event) {
   else if (kind === 'smart') setView({ type: 'smart', id });
   else if (kind === 'playlist') setView({ type: 'playlist', id });
   else if (kind === 'daily') setView({ type: 'daily', id });
+  else if (kind === 'songs') setView({ type: 'songs' });
+  else if (kind === 'drive-playlist') setView({ type: 'drive-playlist', id });
   else if (kind === 'album') setView({ type: 'album', id });
   else if (kind === 'artist') setView({ type: 'artist', id: artistId || id });
 }

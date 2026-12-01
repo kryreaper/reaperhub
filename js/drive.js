@@ -26,7 +26,7 @@ export const DRIVE_API_KEY = 'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE';
 
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';
-const CACHE_VERSION = 4;
+const CACHE_VERSION = 5;
 
 /** Hard ceiling so a pathological folder cannot hang a phone. */
 const MAX_ITEMS = 20000;
@@ -100,6 +100,15 @@ export function isFolder(file) {
 const isRealFolder = (file) => file && file.mimeType === FOLDER_MIME;
 
 /** Strip an extension. */
+export function playlistKey(name) {
+  return String(name || '')
+    .normalize('NFC')
+    .replace(/\.[a-z0-9]{1,5}$/i, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function stripExt(name) {
   return String(name || '').replace(/\.[a-z0-9]{1,8}$/i, '');
 }
@@ -556,19 +565,34 @@ class DriveClient {
     const rootFolders = rootFiles.filter(isRealFolder);
 
     const musicFolder = rootFolders.find((f) => f.name.trim().toLowerCase() === 'music') || null;
-    const streamFolders = rootFolders.filter((f) => f !== musicFolder);
+    let playlistsFolder = rootFolders.find((f) => f.name.trim().toLowerCase() === 'playlists') || null;
+    let musicPlaylistsId = null;
+    if (!playlistsFolder && musicFolder) {
+      const musicChildren = await this.listChildren(musicFolder.id);
+      const inner = musicChildren.find(
+        (f) => isRealFolder(f) && f.name.trim().toLowerCase() === 'playlists'
+      );
+      if (inner) {
+        playlistsFolder = inner;
+        musicPlaylistsId = inner.id;
+      }
+    }
+    const streamFolders = rootFolders.filter(
+      (f) => f !== musicFolder && f !== playlistsFolder
+    );
 
     const music = {
       artists: [],
       albums: [],
       tracks: [],
+      playlists: [],
       sourceFolderId: musicFolder ? musicFolder.id : null,
       found: Boolean(musicFolder),
     };
 
     if (musicFolder) {
       onProgress({ phase: 'music', message: `Scanning “${musicFolder.name}”…` });
-      await this._crawlMusic(musicFolder, music, onProgress);
+      await this._crawlMusic(musicFolder, music, onProgress, musicPlaylistsId);
     }
 
     // Additional public folders merged into the library.
@@ -601,6 +625,19 @@ class DriveClient {
         onProgress({
           phase: 'warn',
           message: `Could not merge a source folder (${err && err.message ? err.message : 'unknown error'}).`,
+        });
+      }
+    }
+
+    if (playlistsFolder) {
+      onProgress({ phase: 'playlists', message: `Reading “${playlistsFolder.name}”…` });
+      try {
+        await this._crawlPlaylists(playlistsFolder, music, onProgress);
+      } catch (err) {
+        console.warn('[drive] playlists failed', err);
+        onProgress({
+          phase: 'warn',
+          message: `Could not read the Playlists folder (${err && err.message ? err.message : 'error'}).`,
         });
       }
     }
@@ -701,10 +738,10 @@ class DriveClient {
    * @param {{ artists: any[], albums: any[], tracks: any[] }} music
    * @param {(p: object) => void} onProgress
    */
-  async _crawlMusic(musicFolder, music, onProgress) {
+  async _crawlMusic(musicFolder, music, onProgress, excludeId = null) {
     const children = await this.listChildren(musicFolder.id);
 
-    const artistDirs = children.filter(isRealFolder);
+    const artistDirs = children.filter((f) => isRealFolder(f) && f.id !== excludeId);
     const looseAudio = children.filter(isAudio);
 
     if (looseAudio.length > 0) {
@@ -768,6 +805,7 @@ class DriveClient {
       const tracks = group
         .map(({ file, parsed }) => ({
           id: file.id,
+          fileName: file.name,
           name: parsed.title,
           title: parsed.title,
           artistName: artist,
@@ -879,6 +917,7 @@ class DriveClient {
         const parsed = cleanTrackName(file.name, album.artistName);
         const track = {
           id: file.id,
+          fileName: file.name,
           name: parsed.title || stripExt(file.name),
           title: parsed.title || stripExt(file.name),
           artistName: parsed.artist || album.artistName,
@@ -940,6 +979,161 @@ class DriveClient {
    * @param {any} folder
    * @param {(p: object) => void} onProgress
    */
+  /**
+   * Index a Playlists folder.
+   *
+   * Layout supported (either works):
+   *   Playlists/<Name>/            audio files (+ optional cover image inside)
+   *   Playlists/<Name>.jpg         cover next to a folder or .m3u of the same name
+   *   Playlists/<Name>.m3u         playlist file listing track filenames
+   *
+   * @param {any} folder
+   * @param {any} music
+   * @param {(p: object) => void} onProgress
+   */
+  async _crawlPlaylists(folder, music, onProgress) {
+    const entries = await this.listChildren(folder.id);
+    const coversByName = new Map();
+    for (const entry of entries) {
+      if (isImage(entry)) coversByName.set(stripExt(entry.name).toLowerCase().trim(), entry);
+    }
+
+    const playlists = [];
+    const add = (playlist) => {
+      if (playlist && playlist.trackIds.length) playlists.push(playlist);
+    };
+
+    const dirs = entries.filter(isRealFolder);
+    for (let i = 0; i < dirs.length; i += 1) {
+      const dir = dirs[i];
+      onProgress({
+        phase: 'playlists',
+        message: `Playlist ${i + 1}/${dirs.length}: ${dir.name}`,
+        done: i + 1,
+        total: dirs.length,
+      });
+      try {
+        const children = await this.listChildren(dir.id);
+        const audio = children.filter(isAudio);
+        const m3u = children.find((f) => /\.m3u8?$/i.test(f.name));
+        const cover =
+          children.find(isImage) ||
+          coversByName.get(dir.name.trim().toLowerCase()) ||
+          null;
+
+        let trackIds = [];
+        if (m3u) trackIds = await this._playlistIdsFromM3u(m3u, music);
+        if (!trackIds.length && audio.length) {
+          trackIds = this._matchPlaylistEntries(
+            audio.map((file) => ({ id: file.id, name: file.name })),
+            music
+          );
+        }
+
+        add({
+          id: `dp_${dir.id}`,
+          name: dir.name,
+          sourceId: dir.id,
+          kind: 'folder',
+          coverImageId: cover ? cover.id : null,
+          trackIds,
+        });
+      } catch (err) {
+        console.warn('[drive] playlist folder failed', dir.name, err);
+      }
+    }
+
+    for (const list of entries.filter((f) => /\.m3u8?$/i.test(f.name))) {
+      try {
+        const trackIds = await this._playlistIdsFromM3u(list, music);
+        const cover = coversByName.get(stripExt(list.name).toLowerCase().trim()) || null;
+        add({
+          id: `dp_${list.id}`,
+          name: stripExt(list.name),
+          sourceId: list.id,
+          kind: 'm3u',
+          coverImageId: cover ? cover.id : null,
+          trackIds,
+        });
+      } catch (err) {
+        console.warn('[drive] playlist file failed', list.name, err);
+      }
+    }
+
+    music.playlists = playlists;
+  }
+
+  /**
+   * Resolve an .m3u file against the indexed library.
+   * @param {any} file
+   * @param {any} music
+   */
+  async _playlistIdsFromM3u(file, music) {
+    const text = await this._readFileText(file.id);
+    const entries = [];
+    for (const raw of String(text).split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const name = line.split(/[\\/]/).pop() || line;
+      if (name) entries.push({ name });
+    }
+    return this._matchPlaylistEntries(entries, music);
+  }
+
+  /**
+   * Match playlist entries to library tracks by file name, then title + artist.
+   * Entries that are not in the library are skipped.
+   * @param {{ id?: string, name: string }[]} entries
+   * @param {any} music
+   */
+  _matchPlaylistEntries(entries, music) {
+    const byId = new Map();
+    const byFile = new Map();
+    const byTitle = new Map();
+
+    for (const track of music.tracks) {
+      byId.set(track.id, track);
+      const fileKey = playlistKey(track.fileName || `${track.name}.${track.ext || ''}`);
+      if (fileKey && !byFile.has(fileKey)) byFile.set(fileKey, track);
+      const titleKey = `${String(track.name).toLowerCase()}\u0000${String(
+        track.artistName || ''
+      ).toLowerCase()}`;
+      if (!byTitle.has(titleKey)) byTitle.set(titleKey, track);
+    }
+
+    const ids = [];
+    const seen = new Set();
+    for (const entry of entries) {
+      let track = entry.id ? byId.get(entry.id) : null;
+      if (!track) track = byFile.get(playlistKey(entry.name));
+      if (!track) {
+        const parsed = parseFlatName(entry.name);
+        track = byTitle.get(
+          `${String(parsed.title).toLowerCase()}\u0000${String(parsed.artist || '').toLowerCase()}`
+        );
+      }
+      if (track && !seen.has(track.id)) {
+        seen.add(track.id);
+        ids.push(track.id);
+      }
+    }
+    return ids;
+  }
+
+  /** @param {string} fileId */
+  async _readFileText(fileId) {
+    const params = new URLSearchParams({ alt: 'media', key: this.apiKey });
+    const url = `${API_BASE}/${encodeURIComponent(fileId)}?${params.toString()}`;
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) {
+      throw new DriveError(
+        `Could not read a playlist file (HTTP ${response.status}).`,
+        'playlist-file'
+      );
+    }
+    return response.text();
+  }
+
   async _crawlCategory(folder, onProgress) {
     const category = {
       id: folder.id,
@@ -1055,6 +1249,13 @@ class DriveClient {
       }
     }
 
+    music.playlists = (music.playlists || [])
+      .map((playlist) => ({
+        ...playlist,
+        trackIds: (playlist.trackIds || []).filter((id) => index.tracks.has(id)),
+      }))
+      .filter((playlist) => playlist.trackIds.length > 0);
+
     for (const video of (library.streams && library.streams.videos) || []) {
       index.videos.set(video.id, video);
     }
@@ -1095,6 +1296,11 @@ class DriveClient {
   get videos() {
     return this._library && this._library.streams ? this._library.streams.videos : [];
   }
+  get playlists() {
+    return this._library && this._library.music && this._library.music.playlists
+      ? this._library.music.playlists
+      : [];
+  }
   get categories() {
     return this._library && this._library.streams ? this._library.streams.categories : [];
   }
@@ -1107,6 +1313,7 @@ class DriveClient {
       artists: this._index.artists.size,
       videos: (lib.streams && lib.streams.videos.length) || 0,
       categories: (lib.streams && lib.streams.categories.length) || 0,
+      playlists: (lib.music && lib.music.playlists && lib.music.playlists.length) || 0,
       bytes:
         ((lib.music && lib.music.tracks.reduce((sum, t) => sum + (t.size || 0), 0)) || 0) +
         ((lib.streams && lib.streams.videos.reduce((sum, v) => sum + (v.size || 0), 0)) || 0),
