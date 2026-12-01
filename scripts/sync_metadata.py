@@ -70,6 +70,8 @@ MAX_FOLDER_DEPTH = 8
 MAX_DRIVE_PAGES = 1000
 LRCLIB_MIN_INTERVAL = 0.35
 MUSICBRAINZ_MIN_INTERVAL = 1.1
+ITUNES_MIN_INTERVAL = 1.15
+ITUNES_BACKOFF_SECONDS = 30.0
 DEFAULT_JITTER = 0.12
 
 GOOGLE_FOLDER_MIME = "application/vnd.google-apps.folder"
@@ -1382,6 +1384,10 @@ class CoverClient:
     def __init__(self, session: requests.Session) -> None:
         self._session = session
         self._musicbrainz_limiter = RateLimiter(MUSICBRAINZ_MIN_INTERVAL, jitter=0.18)
+        # iTunes throttles aggressively: pace requests and back off on 403 so a
+        # long run never stalls on 20s timeouts.
+        self._itunes_limiter = RateLimiter(ITUNES_MIN_INTERVAL, jitter=0.25)
+        self._itunes_blocked_until = 0.0
 
     def fetch(self, artist: str, album: str) -> Optional[FetchedCover]:
         """Find the best artwork for an album, trying iTunes before MusicBrainz."""
@@ -1432,8 +1438,10 @@ class CoverClient:
         return None
 
     def _itunes_search(self, term: str) -> List[Mapping[str, Any]]:
-        """Run an iTunes album search and return its object results."""
+        """Run a throttled iTunes album search and return its object results."""
         if not term:
+            return []
+        if time.monotonic() < self._itunes_blocked_until:
             return []
         params = {
             "term": term,
@@ -1442,15 +1450,23 @@ class CoverClient:
             "limit": 25,
             "country": "US",
         }
+        self._itunes_limiter.wait()
         try:
             response = self._session.get(
                 ITUNES_SEARCH_URL,
                 params=params,
                 headers={"User-Agent": BROWSER_USER_AGENT, "Accept": "application/json"},
-                timeout=REQUEST_TIMEOUT,
+                timeout=10,
             )
         except requests.RequestException as exc:
             log("iTunes search failed: {0}".format(exc), LOG_WARNING)
+            return []
+        if response.status_code == 403:
+            self._itunes_blocked_until = time.monotonic() + ITUNES_BACKOFF_SECONDS
+            log(
+                "iTunes rate limit hit; pausing iTunes lookups for {0:.0f}s".format(ITUNES_BACKOFF_SECONDS),
+                LOG_WARNING,
+            )
             return []
         if response.status_code != 200:
             log("iTunes search returned HTTP {0}".format(response.status_code), LOG_WARNING)
