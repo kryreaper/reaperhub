@@ -26,7 +26,7 @@ export const DRIVE_API_KEY = 'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE';
 
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 6;
 
 /** Hard ceiling so a pathological folder cannot hang a phone. */
 const MAX_ITEMS = 20000;
@@ -1024,10 +1024,7 @@ class DriveClient {
         let trackIds = [];
         if (m3u) trackIds = await this._playlistIdsFromM3u(m3u, music);
         if (!trackIds.length && audio.length) {
-          trackIds = this._matchPlaylistEntries(
-            audio.map((file) => ({ id: file.id, name: file.name })),
-            music
-          );
+          trackIds = this._playlistTrackIds(audio, music, folder.id);
         }
 
         add({
@@ -1086,6 +1083,83 @@ class DriveClient {
    * @param {{ id?: string, name: string }[]} entries
    * @param {any} music
    */
+  /**
+   * Resolve the audio files of a playlist folder to library track ids.
+   * Files already in the library are reused (by id, then by filename); the rest
+   * are indexed into the library so a playlist can hold songs that are not in
+   * the main music folder.
+   * @param {any[]} files
+   * @param {any} music
+   * @param {string} containerId
+   */
+  _playlistTrackIds(files, music, containerId) {
+    const byId = new Map();
+    const byFile = new Map();
+    for (const track of music.tracks) {
+      byId.set(track.id, track);
+      const key = playlistKey(track.fileName || `${track.name}.${track.ext || ''}`);
+      if (key && !byFile.has(key)) byFile.set(key, track);
+    }
+
+    const container = music.sourceFolderId || containerId;
+    const ids = [];
+    for (const file of files) {
+      let track = byId.get(file.id) || byFile.get(playlistKey(file.name));
+      if (!track) track = this._ingestTrack(file, music, container);
+      if (track && !ids.includes(track.id)) ids.push(track.id);
+    }
+    return ids;
+  }
+
+  /**
+   * Index one audio file that only exists inside a playlist.
+   * @param {any} file
+   * @param {any} music
+   * @param {string} containerId
+   */
+  _ingestTrack(file, music, containerId) {
+    const parsed = parseFlatName(file.name);
+    const artist = parsed.artist || 'Unknown artist';
+    const albumId = virtualAlbumId(containerId, artist);
+
+    let album = music.albums.find((entry) => entry.id === albumId);
+    if (!album) {
+      album = {
+        id: albumId,
+        name: artist,
+        artistName: artist,
+        artistId: '',
+        virtual: true,
+        trackIds: [],
+        imageIds: [],
+        folderPath: '',
+      };
+      music.albums.push(album);
+    }
+
+    const track = {
+      id: file.id,
+      fileName: file.name,
+      name: parsed.title || stripExt(file.name),
+      title: parsed.title || stripExt(file.name),
+      artistName: artist,
+      albumId,
+      albumName: artist,
+      artistId: '',
+      mimeType: file.mimeType,
+      size: file.size,
+      createdTime: file.createdTime,
+      trackNo: parsed.trackNo,
+      ext: extOf(file.name),
+      durationMs: 0,
+      imageIds: [],
+    };
+
+    album.trackIds.push(track.id);
+    music.tracks.push(track);
+    return track;
+  }
+
   _matchPlaylistEntries(entries, music) {
     const byId = new Map();
     const byFile = new Map();

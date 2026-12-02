@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201d';
+import { drive, formatBytes } from './drive.js?v=20261201e';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -1021,6 +1021,11 @@ function quickCard(album) {
 function drivePlaylistCover(playlist) {
   if (playlist.coverImageId) {
     return { src: drive.thumbUrl(playlist.coverImageId, 640), seed: playlist.name, local: false };
+  }
+  const first = playlist.trackIds.length ? drive.getTrack(playlist.trackIds[0]) : null;
+  if (first) {
+    const cover = trackCover(first);
+    return { ...cover, seed: cover.seed || playlist.name };
   }
   return { src: generativeCover(playlist.name), seed: playlist.name, local: true, generated: true };
 }
