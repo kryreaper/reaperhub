@@ -27,6 +27,9 @@ export const DRIVE_API_KEY = 'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE';
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';
 const CACHE_VERSION = 6;
+const MEDIA_CACHE_DB = 'reaperhub-media';
+const MEDIA_CACHE_STORE = 'audio';
+const MEDIA_CACHE_BUDGET = 1536 * 1024 * 1024;
 
 /** Hard ceiling so a pathological folder cannot hang a phone. */
 const MAX_ITEMS = 20000;
@@ -303,6 +306,31 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /* ===========================================================================
  * The client
  * =========================================================================== */
+let mediaDbPromise = null;
+
+function openMediaDb() {
+  if (mediaDbPromise) return mediaDbPromise;
+  mediaDbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB is unavailable'));
+      return;
+    }
+    const request = indexedDB.open(MEDIA_CACHE_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(MEDIA_CACHE_STORE)) {
+        db.createObjectStore(MEDIA_CACHE_STORE, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
+  });
+  mediaDbPromise.catch(() => {
+    mediaDbPromise = null;
+  });
+  return mediaDbPromise;
+}
+
 class DriveClient {
   constructor() {
     /** @type {string} */
@@ -1461,9 +1489,130 @@ class DriveClient {
   /* ---------------------------------------------------------------------- */
 
   /** Direct media URL for <audio src>. */
+  mediaUrls(fileId) {
+    const id = encodeURIComponent(fileId);
+    return {
+      api: `${API_BASE}/${id}?alt=media&key=${encodeURIComponent(this.apiKey)}`,
+      usercontent: `https://drive.usercontent.google.com/download?id=${id}&export=download`,
+      uc: `https://drive.google.com/uc?export=download&id=${id}`,
+    };
+  }
+
   streamUrl(fileId) {
-    const params = new URLSearchParams({ alt: 'media', key: this.apiKey });
-    return `${API_BASE}/${encodeURIComponent(fileId)}?${params.toString()}`;
+    return this.mediaUrls(fileId).api;
+  }
+
+  /** Blob across every source, preferring the key-less download endpoints. */
+  async cachedAudio(fileId) {
+    try {
+      const db = await openMediaDb();
+      const entry = await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readwrite');
+        const store = tx.objectStore(MEDIA_CACHE_STORE);
+        const request = store.get(fileId);
+        request.onsuccess = () => {
+          const found = request.result;
+          if (!found || !found.blob) {
+            resolve(null);
+            return;
+          }
+          found.usedAt = Date.now();
+          store.put(found);
+          resolve(found.blob);
+        };
+        request.onerror = () => resolve(null);
+      });
+      return entry;
+    } catch {
+      return null;
+    }
+  }
+
+  async storeAudio(fileId, blob) {
+    try {
+      const db = await openMediaDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readwrite');
+        tx.objectStore(MEDIA_CACHE_STORE).put({
+          id: fileId,
+          blob,
+          size: blob.size || 0,
+          type: blob.type || '',
+          usedAt: Date.now(),
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      await this._pruneAudioCache();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async _pruneAudioCache() {
+    try {
+      const db = await openMediaDb();
+      const entries = await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readonly');
+        const request = tx.objectStore(MEDIA_CACHE_STORE).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => resolve([]);
+      });
+      let total = entries.reduce((sum, entry) => sum + (entry.size || 0), 0);
+      if (total <= MEDIA_CACHE_BUDGET) return;
+      entries.sort((a, b) => (a.usedAt || 0) - (b.usedAt || 0));
+      const target = MEDIA_CACHE_BUDGET * 0.8;
+      const remove = [];
+      for (const entry of entries) {
+        if (total <= target) break;
+        remove.push(entry.id);
+        total -= entry.size || 0;
+      }
+      if (!remove.length) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readwrite');
+        const store = tx.objectStore(MEDIA_CACHE_STORE);
+        for (const id of remove) store.delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+      /* best effort */
+    }
+  }
+
+  async audioCacheInfo() {
+    try {
+      const db = await openMediaDb();
+      const entries = await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readonly');
+        const request = tx.objectStore(MEDIA_CACHE_STORE).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => resolve([]);
+      });
+      return {
+        count: entries.length,
+        bytes: entries.reduce((sum, entry) => sum + (entry.size || 0), 0),
+      };
+    } catch {
+      return { count: 0, bytes: 0 };
+    }
+  }
+
+  async clearAudioCache() {
+    try {
+      const db = await openMediaDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_CACHE_STORE, 'readwrite');
+        tx.objectStore(MEDIA_CACHE_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Headers that unlock resource-keyed (shortcut/shared) files. */
@@ -1503,49 +1652,70 @@ class DriveClient {
    * @returns {Promise<{ url: string, revoke: () => void, size: number, type: string }>}
    */
   async fetchMediaBlob(fileId, options = {}) {
-    const url = this.streamUrl(fileId);
-    const response = await fetch(url, {
-      headers: this.streamHeaders(fileId, options.resourceKey),
-      signal: options.signal,
-      credentials: 'omit',
-      mode: 'cors',
-    });
+    const urls = this.mediaUrls(fileId);
+    const order = Array.isArray(options.order) ? options.order : ['api'];
+    let lastError = null;
 
-    if (!response.ok) {
-      throw new DriveError(
-        `Drive returned ${response.status} while fetching audio.`,
-        'media-fetch',
-        response.status
-      );
-    }
+    for (const source of order) {
+      const url = urls[source];
+      if (!url) continue;
+      try {
+        const response = await fetch(url, {
+          headers: source === 'api' ? this.streamHeaders(fileId, options.resourceKey) : {},
+          signal: options.signal,
+          credentials: 'omit',
+          mode: 'cors',
+        });
 
-    const total = Number(response.headers.get('content-length')) || 0;
-    const type = response.headers.get('content-type') || 'audio/mpeg';
+        if (!response.ok) {
+          lastError = new DriveError(
+            `Drive returned ${response.status} from ${source}.`,
+            'media-fetch',
+            response.status
+          );
+          continue;
+        }
 
-    let blob;
-    if (response.body && typeof response.body.getReader === 'function' && options.onProgress) {
-      const reader = response.body.getReader();
-      const chunks = [];
-      let loaded = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        loaded += value.length;
-        options.onProgress({ loaded, total });
+        const headerType = String(response.headers.get('content-type') || '').split(';')[0];
+        const type =
+          !headerType || headerType === 'application/octet-stream'
+            ? options.mimeType || 'audio/mpeg'
+            : headerType;
+        const total = Number(response.headers.get('content-length')) || 0;
+
+        let blob;
+        if (response.body && typeof response.body.getReader === 'function' && options.onProgress) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let loaded = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            loaded += value.length;
+            options.onProgress({ loaded, total });
+          }
+          blob = new Blob(chunks, { type });
+        } else {
+          const raw = await response.blob();
+          blob = new Blob([raw], { type });
+        }
+
+        const objectUrl = URL.createObjectURL(blob);
+        return {
+          url: objectUrl,
+          revoke: () => URL.revokeObjectURL(objectUrl),
+          size: blob.size,
+          type: blob.type,
+          blob,
+          source,
+        };
+      } catch (err) {
+        lastError = err;
       }
-      blob = new Blob(chunks, { type });
-    } else {
-      blob = await response.blob();
     }
 
-    const objectUrl = URL.createObjectURL(blob);
-    return {
-      url: objectUrl,
-      revoke: () => URL.revokeObjectURL(objectUrl),
-      size: blob.size,
-      type: blob.type,
-    };
+    throw lastError || new DriveError('No media source could be reached.', 'media-fetch');
   }
 
   /* ---------------------------------------------------------------------- */

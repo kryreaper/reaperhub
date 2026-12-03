@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201e';
+import { drive, formatBytes } from './drive.js?v=20261201f';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -300,6 +300,12 @@ const player = {
   blobUrl: null,
   blobMode: false,
   blobAttempted: false,
+  retried: false,
+  failStreak: 0,
+  buffering: false,
+  skipTimer: null,
+  loadToken: 0,
+  prefetching: null,
   seeking: false,
   lastVolume: 0.85,
   ready: false,
@@ -382,22 +388,44 @@ function currentTrack() {
   return player.trackId ? drive.getTrack(player.trackId) : null;
 }
 
-function loadCurrent(autoplay) {
+async function loadCurrent(autoplay) {
   const id = player.order[player.cursor];
   const track = id ? drive.getTrack(id) : null;
   if (!track) return;
 
+  const token = (player.loadToken += 1);
   player.trackId = track.id;
   player.blobAttempted = false;
+  player.retried = false;
+  player.buffering = false;
+  if (player.skipTimer) {
+    window.clearTimeout(player.skipTimer);
+    player.skipTimer = null;
+  }
   cleanupBlob();
-
-  els.audio.src = drive.streamUrl(track.id);
-  els.audio.load();
 
   setNowPlaying(track);
   renderLyrics(track);
   renderQueueDrawer();
   updateActiveRows();
+
+  // A cached copy always wins: it survives Drive throttling and plays instantly.
+  let cached = null;
+  try {
+    cached = await drive.cachedAudio(track.id);
+  } catch {
+    cached = null;
+  }
+  if (token !== player.loadToken) return;
+
+  if (cached) {
+    player.blobUrl = URL.createObjectURL(cached);
+    player.blobMode = true;
+    els.audio.src = player.blobUrl;
+  } else {
+    els.audio.src = drive.streamUrl(track.id);
+  }
+  els.audio.load();
 
   if (autoplay) safePlay();
   updatePlayingUI();
@@ -418,38 +446,145 @@ function safePlay() {
   }
 }
 
+function useBlobSource(blob) {
+  cleanupBlob();
+  player.blobUrl = URL.createObjectURL(blob);
+  player.blobMode = true;
+  els.audio.src = player.blobUrl;
+  els.audio.load();
+  safePlay();
+}
+
 async function tryBlobFallback(reason) {
   const track = currentTrack();
   if (!track || player.blobAttempted) {
-    notifyPlaybackFailure(reason);
+    skipAfterFailure(reason);
     return;
   }
   player.blobAttempted = true;
+  player.buffering = true;
 
-  if (track.size && track.size > 160 * 1024 * 1024) {
-    notifyPlaybackFailure('This file is too large to buffer in memory.');
+  if (track.size && track.size > 220 * 1024 * 1024) {
+    player.buffering = false;
+    skipAfterFailure('This file is too large to buffer.');
     return;
   }
 
   els.audio.classList.add('is-buffering');
   els.seekWrap.classList.add('is-buffering');
-  state.ctx.toast('Direct stream blocked — buffering this track locally…', 'info', 3200);
+  state.ctx.toast('Drive throttled the stream — buffering this track…', 'info', 3200);
 
   try {
-    const blob = await drive.fetchMediaBlob(track.id);
-    cleanupBlob();
-    player.blobUrl = blob.url;
-    player.blobMode = true;
-    els.audio.src = blob.url;
-    els.audio.load();
-    safePlay();
+    const result = await drive.fetchMediaBlob(track.id, { mimeType: track.mimeType });
+    await drive.storeAudio(track.id, result.blob);
+    if (player.trackId !== track.id) {
+      result.revoke();
+      return;
+    }
+    result.revoke();
+    useBlobSource(result.blob);
   } catch (err) {
     console.warn('[reapify] blob fallback failed', err);
-    notifyPlaybackFailure('The file could not be buffered (CORS).');
+    skipAfterFailure('The track could not be buffered.');
   } finally {
+    player.buffering = false;
     els.audio.classList.remove('is-buffering');
     els.seekWrap.classList.remove('is-buffering');
   }
+}
+
+/** One retry, then buffer-and-cache, then skip — the player never dies here. */
+function handleAudioError() {
+  const track = currentTrack();
+  if (!track || !player.trackId) return;
+  if (player.buffering) return;
+  if (els.audio.error && els.audio.error.code === 1) return;
+
+  if (player.blobMode) {
+    skipAfterFailure('The buffered copy failed too.');
+    return;
+  }
+
+  const delays = [800, 2000, 4500];
+  if (player.retried < delays.length) {
+    const delay = delays[player.retried];
+    player.retried += 1;
+    state.ctx.toast('Reconnecting…', 'info', 1600);
+    window.setTimeout(() => {
+      if (player.trackId !== track.id) return;
+      els.audio.load();
+      safePlay();
+    }, delay);
+    return;
+  }
+
+  tryBlobFallback('The direct stream was rejected.');
+}
+
+/** Skip a dead track instead of leaving the player stuck. */
+function skipAfterFailure(reason) {
+  const track = currentTrack();
+  const audio = els.audio;
+  // A duplicate error event must never skip a track that is already playing or
+  // still being buffered.
+  if (player.buffering) return;
+  if (audio && !audio.paused && !audio.error && audio.currentTime > 0.2) return;
+  if (player.skipTimer) return;
+
+  player.failStreak += 1;
+  console.warn('[reapify] track failed', {
+    id: track && track.id,
+    reason,
+    streak: player.failStreak,
+  });
+
+  if (player.failStreak >= 3) {
+    state.ctx.toast(
+      'Playback is unavailable right now. Check the connection, then press play.',
+      'error',
+      7000
+    );
+    updatePlayingUI();
+    return;
+  }
+
+  state.ctx.toast(`Skipping “${track ? track.name : 'track'}”…`, 'info', 2400);
+  const failingId = track ? track.id : null;
+  player.skipTimer = window.setTimeout(() => {
+    player.skipTimer = null;
+    if (player.trackId === failingId) advance(1);
+  }, 900);
+}
+
+/** Near the end of a track, cache the next one so the transition never fails. */
+function maybePrefetchNext() {
+  const audio = els.audio;
+  if (!audio.duration || !Number.isFinite(audio.duration)) return;
+  if (audio.duration - audio.currentTime > 12) return;
+  if (player.prefetching) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+
+  const nextId = player.order[player.cursor + 1];
+  if (!nextId) return;
+  const next = drive.getTrack(nextId);
+  if (!next || (next.size && next.size > 120 * 1024 * 1024)) return;
+
+  player.prefetching = nextId;
+  drive
+    .cachedAudio(nextId)
+    .then((cached) => {
+      if (cached) return null;
+      return drive
+        .fetchMediaBlob(nextId, { mimeType: next.mimeType })
+        .then((result) => {
+          result.revoke();
+          return drive.storeAudio(nextId, result.blob);
+        });
+    })
+    .catch(() => null)
+    .finally(() => {
+      if (player.prefetching === nextId) player.prefetching = null;
+    });
 }
 
 function notifyPlaybackFailure(reason) {
@@ -2819,6 +2954,7 @@ function bindAudio() {
     }
     els.cur.textContent = fmtTimeFromSeconds(audio.currentTime);
     syncLyrics(audio.currentTime || 0);
+    maybePrefetchNext();
   });
 
   audio.addEventListener('loadedmetadata', () => {
@@ -2858,20 +2994,18 @@ function bindAudio() {
 
   audio.addEventListener('playing', () => {
     els.seekWrap.classList.remove('is-buffering');
+    player.failStreak = 0;
+    player.retried = false;
+    if (player.skipTimer) {
+      window.clearTimeout(player.skipTimer);
+      player.skipTimer = null;
+    }
     updatePlayingUI();
   });
 
   audio.addEventListener('ended', handleEnded);
 
-  audio.addEventListener('error', () => {
-    if (!player.trackId) return;
-    if (els.audio.error && els.audio.error.code === 1) return; // aborted on switching tracks
-    if (player.blobAttempted) {
-      notifyPlaybackFailure('The direct stream failed and buffering did not help.');
-      return;
-    }
-    tryBlobFallback('The direct stream was rejected.');
-  });
+  audio.addEventListener('error', handleAudioError);
 
   els.seek.addEventListener('input', () => {
     player.seeking = true;
