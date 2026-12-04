@@ -29,7 +29,7 @@ const CACHE_KEY = 'reaperhub.drive.index.v3';
 const CACHE_VERSION = 6;
 const MEDIA_CACHE_DB = 'reaperhub-media';
 const MEDIA_CACHE_STORE = 'audio';
-const MEDIA_CACHE_BUDGET = 1536 * 1024 * 1024;
+const MEDIA_CACHE_BUDGET = 4096 * 1024 * 1024;
 
 /** Hard ceiling so a pathological folder cannot hang a phone. */
 const MAX_ITEMS = 20000;

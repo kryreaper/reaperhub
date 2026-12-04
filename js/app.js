@@ -16,10 +16,10 @@ import {
   rememberSession,
   clearSession,
   CryptoErrorCode,
-} from './crypto.js?v=20261201g';
-import { drive, DRIVE_API_KEY } from './drive.js?v=20261201g';
-import { reapify } from './reapify.js?v=20261201g';
-import { media } from './media.js?v=20261201g';
+} from './crypto.js?v=20261201h';
+import { drive, DRIVE_API_KEY } from './drive.js?v=20261201h';
+import { reapify } from './reapify.js?v=20261201h';
+import { media } from './media.js?v=20261201h';
 
 /* ===========================================================================
  * Constants

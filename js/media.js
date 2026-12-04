@@ -13,7 +13,7 @@
  * theatre mode with an episode sidebar.
  */
 
-import { drive, formatBytes, formatDuration } from './drive.js?v=20261201g';
+import { drive, formatBytes, formatDuration } from './drive.js?v=20261201h';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
