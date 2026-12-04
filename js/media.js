@@ -13,7 +13,7 @@
  * theatre mode with an episode sidebar.
  */
 
-import { drive, formatBytes, formatDuration } from './drive.js?v=20261201f';
+import { drive, formatBytes, formatDuration } from './drive.js?v=20261201g';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -572,9 +572,9 @@ async function handleSync() {
   const btn = state.els.sync;
   if (btn.classList.contains('is-busy')) return;
   btn.classList.add('is-busy');
+  btn.setAttribute('aria-busy', 'true');
   try {
-    await state.ctx.syncLibrary();
-    state.ctx.toast('Video index refreshed.', 'success');
+    await state.ctx.syncLibrary({ force: true });
     render();
   } catch (err) {
     state.ctx.toast(err && err.message ? err.message : 'Sync failed.', 'error', 6000);

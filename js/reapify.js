@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201f';
+import { drive, formatBytes } from './drive.js?v=20261201g';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -2645,9 +2645,8 @@ async function removeSource(id) {
 
 async function resync() {
   try {
-    await state.ctx.syncLibrary();
+    await state.ctx.syncLibrary({ force: true });
     renderSources();
-    state.ctx.toast('Library synced.', 'success');
   } catch (err) {
     state.ctx.toast(err && err.message ? err.message : 'Sync failed.', 'error', 5000);
   }
@@ -2931,15 +2930,16 @@ async function handleSync() {
   const btn = els.syncBtn;
   if (btn.classList.contains('is-busy')) return;
   btn.classList.add('is-busy');
+  btn.setAttribute('aria-busy', 'true');
   try {
-    await state.ctx.syncLibrary();
+    await state.ctx.syncLibrary({ force: true });
     render();
     renderSidebar();
-    state.ctx.toast('Drive index refreshed.', 'success');
   } catch (err) {
     state.ctx.toast(err && err.message ? err.message : 'Sync failed.', 'error', 6000);
   } finally {
     btn.classList.remove('is-busy');
+    btn.removeAttribute('aria-busy');
   }
 }
 

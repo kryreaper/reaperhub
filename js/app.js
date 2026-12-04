@@ -16,10 +16,10 @@ import {
   rememberSession,
   clearSession,
   CryptoErrorCode,
-} from './crypto.js?v=20261201f';
-import { drive, DRIVE_API_KEY } from './drive.js?v=20261201f';
-import { reapify } from './reapify.js?v=20261201f';
-import { media } from './media.js?v=20261201f';
+} from './crypto.js?v=20261201g';
+import { drive, DRIVE_API_KEY } from './drive.js?v=20261201g';
+import { reapify } from './reapify.js?v=20261201g';
+import { media } from './media.js?v=20261201g';
 
 /* ===========================================================================
  * Constants
@@ -505,9 +505,15 @@ function closeArcade() {
  * =========================================================================== */
 
 async function syncLibrary(options = {}) {
-  if (state.syncing) return null;
+  if (state.syncing) {
+    if (options.force) toast('A sync is already running…', 'info', 2000);
+    return null;
+  }
   state.syncing = true;
   const sources = reapify.getSources();
+  const manual = Boolean(options.force);
+
+  if (manual) toast('Scanning Drive for new files…', 'info', 2600);
 
   try {
     const result = await drive.loadIndex({
@@ -523,6 +529,15 @@ async function syncLibrary(options = {}) {
     reapify.onLibraryUpdated();
     media.onLibraryUpdated();
     renderHub();
+
+    if (manual) {
+      const stats = drive.stats;
+      toast(
+        `Library updated — ${stats.tracks} tracks · ${stats.albums} albums · ${stats.videos} videos`,
+        'success',
+        3400
+      );
+    }
 
     return result;
   } catch (err) {

@@ -5413,3 +5413,13 @@ input[type="search"]::-webkit-search-decoration {
 .rp-tracks--no-album :where(.rp-track) {
   grid-template-columns: 32px minmax(0, 1fr) 70px 60px;
 }
+
+/* Busy state for button-style sync controls (ReaperStream). */
+.btn.is-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.btn.is-busy svg {
+  animation: spin 900ms linear infinite;
+}
