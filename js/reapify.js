@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201h';
+import { drive, formatBytes } from './drive.js?v=20261201i';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -304,7 +304,6 @@ const player = {
   failStreak: 0,
   buffering: false,
   skipTimer: null,
-  previewMode: false,
   loadToken: 0,
   prefetching: null,
   seeking: false,
@@ -395,7 +394,6 @@ async function loadCurrent(autoplay) {
   if (!track) return;
 
   const token = (player.loadToken += 1);
-  player.previewMode = false;
   player.trackId = track.id;
   player.blobAttempted = false;
   player.retried = false;
@@ -414,7 +412,10 @@ async function loadCurrent(autoplay) {
   // A cached copy always wins: it survives Drive throttling and plays instantly.
   let cached = null;
   try {
-    cached = await drive.cachedAudio(track.id);
+    cached = await Promise.race([
+      drive.cachedAudio(track.id),
+      new Promise((resolve) => window.setTimeout(() => resolve(null), 400)),
+    ]);
   } catch {
     cached = null;
   }
@@ -434,7 +435,6 @@ async function loadCurrent(autoplay) {
 }
 
 function safePlay() {
-  if (player.previewMode) return;
   const promise = els.audio.play();
   if (promise && typeof promise.catch === 'function') {
     promise.catch((err) => {
@@ -449,50 +449,6 @@ function safePlay() {
   }
 }
 
-/**
- * Last resort: drive.google.com's own player. It uses the browser's Google
- * session, so it keeps working when the API key is throttled (403 + no CORS).
- * @param {any} track
- * @param {string} reason
- */
-function showDriveFallback(track, reason) {
-  if (!track) return;
-  player.failStreak = 0;
-  player.previewMode = true;
-  try {
-    els.audio.pause();
-    els.audio.removeAttribute('src');
-    els.audio.load();
-  } catch {
-    /* ignore */
-  }
-  console.warn('[reapify] using Drive preview fallback', { id: track.id, reason });
-
-  state.ctx.openModal({
-    title: track.name,
-    size: 'lg',
-    body: `<div class="rp-fallback-note">
-        <strong>Google is throttling direct playback.</strong>
-        <span>This track is playing from Drive's own player instead. Your place in the queue is kept.</span>
-      </div>
-      <iframe class="rp-fallback-frame" src="${esc(drive.previewUrl(track.id))}"
-        title="${esc(track.name)}" allow="autoplay; fullscreen" loading="eager"></iframe>
-      <div class="rp-fallback-actions">
-        <a class="btn btn--outlined btn--sm" href="${esc(drive.openUrl(track.id))}" target="_blank" rel="noopener noreferrer">
-          Open in Drive
-        </a>
-        <button class="btn btn--filled btn--sm" type="button" data-act="fallback-next">Next track</button>
-      </div>`,
-    onMount(root, close) {
-      root.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-act="fallback-next"]')) return;
-        close();
-        advance(1);
-      });
-    },
-  });
-}
-
 function useBlobSource(blob) {
   cleanupBlob();
   player.blobUrl = URL.createObjectURL(blob);
@@ -503,7 +459,6 @@ function useBlobSource(blob) {
 }
 
 async function tryBlobFallback(reason) {
-  if (player.previewMode) return;
   const track = currentTrack();
   if (!track || player.blobAttempted) {
     skipAfterFailure(reason);
@@ -533,7 +488,7 @@ async function tryBlobFallback(reason) {
     useBlobSource(result.blob);
   } catch (err) {
     console.warn('[reapify] blob fallback failed', err);
-    showDriveFallback(track, 'The track could not be buffered.');
+    skipAfterFailure('The track could not be buffered.');
   } finally {
     player.buffering = false;
     els.audio.classList.remove('is-buffering');
@@ -549,7 +504,7 @@ function handleAudioError() {
   if (els.audio.error && els.audio.error.code === 1) return;
 
   if (player.blobMode) {
-    showDriveFallback(track, 'The buffered copy failed too.');
+    skipAfterFailure('The buffered copy failed too.');
     return;
   }
 
@@ -571,7 +526,6 @@ function handleAudioError() {
 
 /** Skip a dead track instead of leaving the player stuck. */
 function skipAfterFailure(reason) {
-  if (player.previewMode) return;
   const track = currentTrack();
   const audio = els.audio;
   // A duplicate error event must never skip a track that is already playing or
@@ -605,37 +559,6 @@ function skipAfterFailure(reason) {
   }, 900);
 }
 
-/** Near the end of a track, cache the next one so the transition never fails. */
-function maybePrefetchNext() {
-  const audio = els.audio;
-  if (!audio.duration || !Number.isFinite(audio.duration)) return;
-  if (audio.duration - audio.currentTime > 45) return;
-  if (player.prefetching) return;
-  if (navigator.connection && navigator.connection.saveData) return;
-
-  const nextId = player.order[player.cursor + 1];
-  if (!nextId) return;
-  const next = drive.getTrack(nextId);
-  if (!next || (next.size && next.size > 120 * 1024 * 1024)) return;
-
-  player.prefetching = nextId;
-  drive
-    .cachedAudio(nextId)
-    .then((cached) => {
-      if (cached) return null;
-      return drive
-        .fetchMediaBlob(nextId, { mimeType: next.mimeType })
-        .then((result) => {
-          result.revoke();
-          return drive.storeAudio(nextId, result.blob);
-        });
-    })
-    .catch(() => null)
-    .finally(() => {
-      if (player.prefetching === nextId) player.prefetching = null;
-    });
-}
-
 function notifyPlaybackFailure(reason) {
   const track = currentTrack();
   const name = track ? `“${track.name}”` : 'This track';
@@ -652,7 +575,6 @@ function notifyPlaybackFailure(reason) {
 }
 
 function togglePlay() {
-  player.previewMode = false;
   if (!player.trackId) {
     // Cold start: play the newest album.
     const albums = sortedAlbums();
@@ -3004,7 +2926,6 @@ function bindAudio() {
     }
     els.cur.textContent = fmtTimeFromSeconds(audio.currentTime);
     syncLyrics(audio.currentTime || 0);
-    maybePrefetchNext();
   });
 
   audio.addEventListener('loadedmetadata', () => {

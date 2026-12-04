@@ -22,7 +22,7 @@
  * =========================================================================== */
 
 /** Public API key for the ReaperHub Drive project. Referrer-restricted. */
-export const DRIVE_API_KEY = 'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE';
+export const DRIVE_API_KEY = 'AIzaSyA-W4wsdQxmMqz7srWjdeRd2I2uVJd9NRc';
 
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';

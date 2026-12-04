@@ -36,7 +36,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-GOOGLE_API_KEY = "AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE"
+GOOGLE_API_KEY = "AIzaSyA-W4wsdQxmMqz7srWjdeRd2I2uVJd9NRc"
 ROOT_FOLDER_ID = "1rRAIhZZiqPc_f1TcbIQ-R11tDl0RRV2L"
 MUSIC_FOLDER_NAME = "music"
 FLAT_UNKNOWN_ARTIST = "Unknown artist"
