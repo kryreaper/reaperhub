@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201i';
+import { drive, formatBytes } from './drive.js?v=20261201j';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -304,6 +304,7 @@ const player = {
   failStreak: 0,
   buffering: false,
   skipTimer: null,
+  keyTries: 0,
   loadToken: 0,
   prefetching: null,
   seeking: false,
@@ -397,6 +398,7 @@ async function loadCurrent(autoplay) {
   player.trackId = track.id;
   player.blobAttempted = false;
   player.retried = false;
+  player.keyTries = 0;
   player.buffering = false;
   if (player.skipTimer) {
     window.clearTimeout(player.skipTimer);
@@ -502,6 +504,17 @@ function handleAudioError() {
   if (!track || !player.trackId) return;
   if (player.buffering) return;
   if (els.audio.error && els.audio.error.code === 1) return;
+
+  // Quota errors: switch to the other project's key before retrying.
+  if (!player.blobMode && drive.keyCount > 1 && player.keyTries < drive.keyCount - 1) {
+    player.keyTries += 1;
+    drive.rotateKey('stream');
+    state.ctx.toast('Switching to the backup Drive key…', 'info', 1800);
+    els.audio.src = drive.streamUrl(track.id);
+    els.audio.load();
+    safePlay();
+    return;
+  }
 
   if (player.blobMode) {
     skipAfterFailure('The buffered copy failed too.');

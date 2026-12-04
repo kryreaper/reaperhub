@@ -22,7 +22,23 @@
  * =========================================================================== */
 
 /** Public API key for the ReaperHub Drive project. Referrer-restricted. */
-export const DRIVE_API_KEY = 'AIzaSyA-W4wsdQxmMqz7srWjdeRd2I2uVJd9NRc';
+export const DRIVE_API_KEYS = [
+  // Two projects: when one key's quota is exhausted the other takes over.
+  'AIzaSyA-W4wsdQxmMqz7srWjdeRd2I2uVJd9NRc',
+  'AIzaSyCNxoaDgxetdYNpURduaL2Y59PWVrfCKYE',
+];
+export const DRIVE_API_KEY = DRIVE_API_KEYS[0];
+
+/** Swap the `key` query parameter without touching anything else. */
+function withApiKey(url, key) {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('key', key);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
 
 const API_BASE = 'https://www.googleapis.com/drive/v3/files';
 const CACHE_KEY = 'reaperhub.drive.index.v3';
@@ -334,7 +350,8 @@ function openMediaDb() {
 class DriveClient {
   constructor() {
     /** @type {string} */
-    this.apiKey = DRIVE_API_KEY;
+    this._keyIndex = 0;
+    this.apiKey = DRIVE_API_KEYS[0];
     /** @type {string|null} */
     this.rootFolderId = null;
     /** @type {object|null} */
@@ -375,6 +392,22 @@ class DriveClient {
 
   get configured() {
     return Boolean(this.apiKey && this.rootFolderId);
+  }
+
+  get keyCount() {
+    return DRIVE_API_KEYS.length;
+  }
+
+  /**
+   * Move to the next API key. Returns false when there is nothing to rotate to.
+   * @param {string} reason
+   */
+  rotateKey(reason = '') {
+    if (DRIVE_API_KEYS.length < 2) return false;
+    this._keyIndex = (this._keyIndex + 1) % DRIVE_API_KEYS.length;
+    this.apiKey = DRIVE_API_KEYS[this._keyIndex];
+    console.warn('[drive] switched API key', this._keyIndex + 1, reason);
+    return true;
   }
 
   get library() {
@@ -453,13 +486,14 @@ class DriveClient {
    */
   async _request(url, options = {}) {
     let attempt = 0;
-    const maxAttempts = 4;
+    const maxAttempts = 6;
 
     for (;;) {
       attempt += 1;
+      const attemptUrl = withApiKey(url, this.apiKey);
       let response;
       try {
-        response = await fetch(url, { signal: options.signal, cache: 'no-store' });
+        response = await fetch(attemptUrl, { signal: options.signal, cache: 'no-store' });
       } catch (err) {
         if (err && err.name === 'AbortError') throw err;
         if (attempt >= maxAttempts) {
@@ -484,7 +518,11 @@ class DriveClient {
         /* non-JSON error body */
       }
 
-      // Retry transient quota/5xx errors with backoff.
+      // A 403 is usually this key's quota: try the other key before waiting.
+      if (status === 403 && this.rotateKey('request')) {
+        continue;
+      }
+
       if ((status === 403 || status === 429 || status >= 500) && attempt < maxAttempts) {
         await sleep(500 * Math.pow(2, attempt - 1) + Math.random() * 300);
         continue;
@@ -1652,67 +1690,72 @@ class DriveClient {
    * @returns {Promise<{ url: string, revoke: () => void, size: number, type: string }>}
    */
   async fetchMediaBlob(fileId, options = {}) {
-    const urls = this.mediaUrls(fileId);
     const order = Array.isArray(options.order) ? options.order : ['api'];
     let lastError = null;
 
-    for (const source of order) {
-      const url = urls[source];
-      if (!url) continue;
-      try {
-        const response = await fetch(url, {
-          headers: source === 'api' ? this.streamHeaders(fileId, options.resourceKey) : {},
-          signal: options.signal,
-          credentials: 'omit',
-          mode: 'cors',
-        });
+    for (let keyAttempt = 0; keyAttempt < DRIVE_API_KEYS.length; keyAttempt += 1) {
+      const urls = this.mediaUrls(fileId);
 
-        if (!response.ok) {
-          lastError = new DriveError(
-            `Drive returned ${response.status} from ${source}.`,
-            'media-fetch',
-            response.status
-          );
-          continue;
-        }
+      for (const source of order) {
+        const url = urls[source];
+        if (!url) continue;
+        try {
+          const response = await fetch(url, {
+            headers: source === 'api' ? this.streamHeaders(fileId, options.resourceKey) : {},
+            signal: options.signal,
+            credentials: 'omit',
+            mode: 'cors',
+          });
 
-        const headerType = String(response.headers.get('content-type') || '').split(';')[0];
-        const type =
-          !headerType || headerType === 'application/octet-stream'
-            ? options.mimeType || 'audio/mpeg'
-            : headerType;
-        const total = Number(response.headers.get('content-length')) || 0;
-
-        let blob;
-        if (response.body && typeof response.body.getReader === 'function' && options.onProgress) {
-          const reader = response.body.getReader();
-          const chunks = [];
-          let loaded = 0;
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            loaded += value.length;
-            options.onProgress({ loaded, total });
+          if (!response.ok) {
+            lastError = new DriveError(
+              `Drive returned ${response.status} from ${source}.`,
+              'media-fetch',
+              response.status
+            );
+            continue;
           }
-          blob = new Blob(chunks, { type });
-        } else {
-          const raw = await response.blob();
-          blob = new Blob([raw], { type });
-        }
 
-        const objectUrl = URL.createObjectURL(blob);
-        return {
-          url: objectUrl,
-          revoke: () => URL.revokeObjectURL(objectUrl),
-          size: blob.size,
-          type: blob.type,
-          blob,
-          source,
-        };
-      } catch (err) {
-        lastError = err;
+          const headerType = String(response.headers.get('content-type') || '').split(';')[0];
+          const type =
+            !headerType || headerType === 'application/octet-stream'
+              ? options.mimeType || 'audio/mpeg'
+              : headerType;
+          const total = Number(response.headers.get('content-length')) || 0;
+
+          let blob;
+          if (response.body && typeof response.body.getReader === 'function' && options.onProgress) {
+            const reader = response.body.getReader();
+            const chunks = [];
+            let loaded = 0;
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              loaded += value.length;
+              options.onProgress({ loaded, total });
+            }
+            blob = new Blob(chunks, { type });
+          } else {
+            const raw = await response.blob();
+            blob = new Blob([raw], { type });
+          }
+
+          const objectUrl = URL.createObjectURL(blob);
+          return {
+            url: objectUrl,
+            revoke: () => URL.revokeObjectURL(objectUrl),
+            size: blob.size,
+            type: blob.type,
+            blob,
+            source,
+          };
+        } catch (err) {
+          lastError = err;
+        }
       }
+
+      if (!this.rotateKey('media-blob')) break;
     }
 
     throw lastError || new DriveError('No media source could be reached.', 'media-fetch');
