@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201k';
+import { drive, formatBytes } from './drive.js?v=20261201l';
 
 /* ===========================================================================
  * 1. Utilities & storage
@@ -504,6 +504,14 @@ function handleAudioError() {
   if (!track || !player.trackId) return;
   if (player.buffering) return;
   if (els.audio.error && els.audio.error.code === 1) return;
+
+  // If the CloudFront API proxy is misconfigured, fall back to Google once.
+  if (!player.blobMode && drive.usingProxy && drive.useDirectApi()) {
+    els.audio.src = drive.streamUrl(track.id);
+    els.audio.load();
+    safePlay();
+    return;
+  }
 
   // Quota errors: switch to the other project's key before retrying.
   if (!player.blobMode && drive.keyCount > 1 && player.keyTries < drive.keyCount - 1) {

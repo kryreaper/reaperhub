@@ -109,3 +109,31 @@ If the game lives somewhere else, set an override before the app module loads:
 ```html
 <script>window.REAPERHUB_GAME_BASE = 'https://games.example.com/pokesurvivor/';</script>
 ```
+
+## Same-origin Google API proxy (when the browser cannot reach googleapis)
+
+If a network, proxy or browser policy blocks direct calls to
+`www.googleapis.com`, let CloudFront fetch it on the browser's behalf. The app
+detects a `*.cloudfront.net` host and calls `/drive/v3/files` first, falling
+back to Google automatically if the behavior is missing.
+
+On the distribution that serves the site (e.g. `d3cvwdeox953uy.cloudfront.net`):
+
+1. **Origins → Create origin**
+   * Origin domain: `www.googleapis.com`
+   * Protocol: HTTPS only
+   * Origin path: *(empty)*
+   * Add no custom headers
+2. **Behaviors → Create behavior**
+   * Path pattern: `drive/v3/files*`
+   * Origin: the `www.googleapis.com` origin
+   * Viewer protocol policy: Redirect HTTP to HTTPS
+   * Allowed HTTP methods: GET, HEAD, OPTIONS
+   * Cache policy: **CachingDisabled** (this is media and API traffic)
+   * Origin request policy: **AllViewer** (forwards the query string and headers)
+   * Response headers policy: none
+3. Wait for **Deployed**, then invalidate `/*`.
+
+The app then performs every Drive call same-origin: no CORS, no referrer
+filtering, and no dependence on the browser being able to reach Google
+directly. `window.REAPERHUB_API_BASE` can override the base manually.

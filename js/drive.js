@@ -40,7 +40,28 @@ function withApiKey(url, key) {
   }
 }
 
-const API_BASE = 'https://www.googleapis.com/drive/v3/files';
+const GOOGLE_API_BASE = 'https://www.googleapis.com/drive/v3/files';
+const PROXY_API_PATH = '/drive/v3/files';
+
+/**
+ * Where Drive API calls go.
+ *
+ * A CloudFront distribution can proxy www.googleapis.com under /drive/v3/files
+ * (see deploy/README.md). That makes every call same-origin, which survives
+ * CORS-hostile networks, referrer filters and proxies that strip the API key.
+ * Elsewhere the app talks to Google directly.
+ */
+function resolveApiBase() {
+  if (typeof window !== 'undefined' && window.REAPERHUB_API_BASE) {
+    return String(window.REAPERHUB_API_BASE).replace(/\/$/, '');
+  }
+  if (typeof location !== 'undefined' && /\.cloudfront\.net$/.test(location.hostname)) {
+    return `${location.origin}${PROXY_API_PATH}`;
+  }
+  return GOOGLE_API_BASE;
+}
+
+const API_BASE = resolveApiBase();
 const CACHE_KEY = 'reaperhub.drive.index.v3';
 const CACHE_VERSION = 6;
 const MEDIA_CACHE_DB = 'reaperhub-media';
@@ -352,6 +373,8 @@ class DriveClient {
     /** @type {string} */
     this._keyIndex = 0;
     this.apiKey = DRIVE_API_KEYS[0];
+    this._apiBase = API_BASE;
+    this._proxyTried = false;
     /** @type {string|null} */
     this.rootFolderId = null;
     /** @type {object|null} */
@@ -396,6 +419,18 @@ class DriveClient {
 
   get keyCount() {
     return DRIVE_API_KEYS.length;
+  }
+
+  get usingProxy() {
+    return this._apiBase !== GOOGLE_API_BASE;
+  }
+
+  /** Use Google directly if the CloudFront proxy is not configured. */
+  useDirectApi() {
+    if (this._apiBase === GOOGLE_API_BASE) return false;
+    this._apiBase = GOOGLE_API_BASE;
+    console.warn('[drive] API proxy unavailable; using googleapis directly');
+    return true;
   }
 
   /**
@@ -450,7 +485,16 @@ class DriveClient {
       });
       if (pageToken) params.set('pageToken', pageToken);
 
-      const payload = await this._request(`${API_BASE}?${params.toString()}`);
+      let payload;
+      try {
+        payload = await this._request(`${this._apiBase}?${params.toString()}`);
+      } catch (err) {
+        if (this.useDirectApi()) {
+          payload = await this._request(`${this._apiBase}?${params.toString()}`);
+        } else {
+          throw err;
+        }
+      }
       const batch = Array.isArray(payload.files) ? payload.files : [];
       files.push(...batch);
       pageToken = payload.nextPageToken || '';
@@ -477,7 +521,7 @@ class DriveClient {
       fields: 'id,name,mimeType,size,createdTime,modifiedTime,hasThumbnail,parents,videoMediaMetadata(durationMillis)',
       supportsAllDrives: 'true',
     });
-    return this._request(`${API_BASE}/${encodeURIComponent(fileId)}?${params.toString()}`);
+    return this._request(`${this._apiBase}/${encodeURIComponent(fileId)}?${params.toString()}`);
   }
 
   /**
@@ -1263,7 +1307,7 @@ class DriveClient {
   /** @param {string} fileId */
   async _readFileText(fileId) {
     const params = new URLSearchParams({ alt: 'media', key: this.apiKey });
-    const url = `${API_BASE}/${encodeURIComponent(fileId)}?${params.toString()}`;
+    const url = `${this._apiBase}/${encodeURIComponent(fileId)}?${params.toString()}`;
     const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) {
       throw new DriveError(
@@ -1530,7 +1574,7 @@ class DriveClient {
   mediaUrls(fileId) {
     const id = encodeURIComponent(fileId);
     return {
-      api: `${API_BASE}/${id}?alt=media&key=${encodeURIComponent(this.apiKey)}`,
+      api: `${this._apiBase}/${id}?alt=media&key=${encodeURIComponent(this.apiKey)}`,
       usercontent: `https://drive.usercontent.google.com/download?id=${id}&export=download`,
       uc: `https://drive.google.com/uc?export=download&id=${id}`,
     };
@@ -1756,6 +1800,12 @@ class DriveClient {
       }
 
       if (!this.rotateKey('media-blob')) break;
+    }
+
+    // The proxy may not be configured; retry once against Google directly.
+    if (this.usingProxy) {
+      this.useDirectApi();
+      return this.fetchMediaBlob(fileId, options);
     }
 
     throw lastError || new DriveError('No media source could be reached.', 'media-fetch');
