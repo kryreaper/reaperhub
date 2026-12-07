@@ -16,7 +16,7 @@
  * No frameworks. No network beyond googleapis.com + same-origin JSON.
  */
 
-import { drive, formatBytes } from './drive.js?v=20261201j';
+import { drive, formatBytes } from './drive.js?v=20261201k';
 
 /* ===========================================================================
  * 1. Utilities & storage
